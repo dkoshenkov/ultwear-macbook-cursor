@@ -1,0 +1,18 @@
+[package]
+name = "ult-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license-file = "LICENSE"
+repository = "https://github.com/dkoshenkov/ultwear-macbook-cursor"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSDate", "NSObject", "NSRunLoop", "NSString"] }
+objc2-io-bluetooth = "0.3"
+objc2-io-kit = { version = "0.3", default-features = false, features = ["std", "hid", "libc"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes", "CFDictionary", "CFNumber", "CFRunLoop", "CFSet", "CFString"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGDirectDisplay", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGError"] }
+libc = "0.2"
