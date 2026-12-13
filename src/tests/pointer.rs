@@ -96,6 +96,45 @@ fn tremor_is_held_off_center_but_deliberate_motion_reaches_the_edge() {
 }
 
 #[test]
+fn brief_deflection_is_rejected_but_a_sustained_fine_adjustment_lands() {
+    let dt = Duration::from_millis(17);
+    let start = target([0.; 2], [6., 4.], RANGE);
+    let mut aim = Aim::Tracking {
+        center: [0.; 2],
+        filtered: start,
+        held: start,
+    };
+    for i in 1..=90 {
+        let angles = match i {
+            1 => [6.8, 4.5], // One noisy frame.
+            2..=30 => [6., 4.],
+            _ => [6.2, 4.15], // A smaller but persistent correction.
+        };
+        aim = aim.step(dt * i, dt, angles, RANGE);
+        let Aim::Tracking { held, .. } = aim else {
+            panic!("lost tracking");
+        };
+        if i <= 30 {
+            assert_eq!(held, start);
+        }
+        if i == 90 {
+            let goal = target([0.; 2], angles, RANGE);
+            for axis in 0..2 {
+                assert!((held[axis] - goal[axis]).abs() < 0.005);
+            }
+        }
+    }
+}
+
+#[test]
+fn stale_filter_direction_cannot_push_the_cursor_away_from_the_new_target() {
+    assert_eq!(stabilize(0.30, 0.34, 0.28), 0.30);
+    assert!((0.30..=0.32).contains(&stabilize(0.30, 0.36, 0.32)));
+    assert_eq!(stabilize(0.002, 0., 0.), 0.);
+    assert_eq!(stabilize(-0.997, -1., -1.), -1.);
+}
+
+#[test]
 fn clicks_require_steady_aim_fresh_data_and_no_modifiers() {
     let point = CGPoint::new(50., 70.);
     let state = State {

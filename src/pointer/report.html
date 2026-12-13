@@ -1,0 +1,369 @@
+<style>
+:root{color-scheme:light;--ink:#172832;--dim:#516570;--grid:#dae2e5;--paper:#fff;--bg:#f4f7f7;--angle:#087c6e;--aim:#b95c1d;--pos:#365bc4;--soft:#e6f4f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,94%);margin:30px auto 44px}
+header,.row,.keys,.transport,.axes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;font-weight:650}
+h2{font-size:16px;letter-spacing:-.015em}
+.brand{font-size:12px;letter-spacing:.14em;color:var(--angle);font-weight:700}
+.muted,footer,.small{color:var(--dim);font-size:13px}
+#reason{max-width:510px;overflow-wrap:anywhere;padding:10px 14px;border-left:3px solid var(--angle);background:var(--soft);border-radius:0 9px 9px 0}
+#summary{padding:10px 0 17px;color:var(--dim)}
+.panel{border:1px solid var(--grid);border-radius:18px;background:var(--paper);overflow:hidden}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr)}
+.plots,aside,.transport{padding:20px 24px}
+aside{border-left:1px solid var(--grid)}
+.transport{border-bottom:1px solid var(--grid);padding-block:14px}
+button,input{font:inherit;accent-color:var(--pos)}
+button{cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--grid);padding:7px 13px;border-radius:9px;font-weight:550}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true],#play{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pos);outline-offset:3px}
+#play{min-width:102px}
+#seek{min-width:130px;flex:1;margin:0;cursor:ew-resize}
+#time{min-width:64px;font-weight:600}
+.keys{font-size:13px;gap:14px}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.keys span:before{content:"";width:20px;border-top:3px solid var(--pos)}
+.keys .aim:before{border-top:2px dashed var(--aim)}
+.axes{gap:5px}
+.plots .row{margin-bottom:13px}
+.graph{position:relative;margin:7px 0 8px;cursor:crosshair;touch-action:pan-y}
+.graph canvas{display:block;width:100%;height:164px}
+.line{position:absolute;width:1px;top:8px;bottom:25px;background:var(--dim);pointer-events:none}
+#screen{width:100%;display:block;border-radius:10px;margin:12px 0 18px;background:var(--bg);border:1px solid var(--grid)}
+dl{margin:0 0 15px}
+dl div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--grid)}
+dt{color:var(--dim);font-size:13px}dd{margin:0;font-weight:600;white-space:nowrap}
+#decision{font-size:17px;font-weight:650;letter-spacing:-.02em}
+#detail{color:var(--dim);margin-top:5px;font-size:14px}
+footer{padding:15px 3px 0;max-width:1000px}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--grid)}#screen{max-width:420px}.plots,aside,.transport{padding:15px}.transport{gap:7px}.graph canvas{height:148px}main{margin-top:15px}}
+@media(max-width:580px){#seek{order:6;flex-basis:100%}#time{margin-left:auto}button{padding:8px 11px}header{margin-bottom:6px}.small{font-size:12px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#ecf0f3;--dim:#b3c2ca;--grid:#34454e;--paper:#172228;--bg:#10191e;--angle:#63d5b9;--aim:#ffa461;--pos:#95afff;--soft:#1d3735}}
+.streaming .transport button,.streaming #seek,.transport #watch{display:none}
+.streaming #watch{display:flex;align-items:center;gap:8px;flex:1}
+.streaming #watch::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--angle)}
+.streaming .graph{cursor:default;touch-action:auto}
+.streaming #summary{min-height:50px}
+</style>
+<body><main>
+<header>
+  <div><p class="brand">SONY ULT WEAR &nbsp; / &nbsp; MOTION</p><h1>От поворота до курсора</h1></div>
+  <p id="reason" role="status">{{reason}}</p>
+</header>
+<p id="summary"></p>
+<section class="panel" id="viewer" hidden>
+  <div class="transport">
+    <strong id="watch">Прямой эфир · Стоп по Control + Option</strong>
+    <button id="play" type="button">Смотреть</button>
+    <button id="back" aria-label="Предыдущий кадр">←</button>
+    <button id="forward" aria-label="Следующий кадр">→</button>
+    <input id="seek" type="range" min="0" value="0" aria-label="Кадр записи">
+    <output id="time" for="seek"></output>
+  </div>
+  <div class="grid">
+    <div class="plots">
+      <div class="row"><div class="axes" aria-label="Ось движения">
+        <button id="x" aria-pressed="true">Поворот · X</button>
+        <button id="y" aria-pressed="false">Наклон · Y</button>
+      </div><span class="small" id="sign"></span></div>
+      <div class="row"><h2>Отклонение от центра, °</h2><span class="small" id="range"></span></div>
+      <div class="graph"><canvas id="angle" role="img" aria-label="Угол относительно центра в градусах по времени"></canvas><div class="line"></div></div>
+      <div class="row"><h2>Координата, точки экрана</h2>
+        <div class="keys"><span class="aim">Цель</span><span>Курсор</span></div>
+      </div>
+      <div class="graph"><canvas id="pos" role="img" aria-label="Цель до сглаживания и заданная координата курсора по времени"></canvas><div class="line"></div></div>
+      <div class="row"><span class="small">Время от начала сеанса, с</span>
+        <button id="zoom" type="button" aria-pressed="false">Окно 3 с</button></div>
+    </div>
+    <aside>
+      <div class="row"><h2 id="display">Экран</h2><span class="small" id="packet"></span></div>
+      <canvas id="screen" role="img" aria-label="Расчётное положение цели, курсора и след за последнюю секунду"></canvas>
+      <dl>
+        <div><dt>Поворот / наклон</dt><dd id="angles"></dd></div>
+        <div><dt>Цель X / Y</dt><dd id="target"></dd></div>
+        <div><dt>Курсор X / Y</dt><dd id="cursor"></dd></div>
+      </dl>
+      <p id="decision"></p><p id="detail"></p>
+    </aside>
+  </div>
+</section>
+<footer>Цель — положение до сглаживания. Курсор — последняя координата, заданная программой. Кружок на схеме обозначает цель, точка — курсор. При калибровке координаты ещё не определены. Ручные перемещения мыши не записываются.</footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const fmt = (n,k=2) => n.toFixed(k).replace('.',',');
+const goal = [6,7], pos = [8,9];
+const time = ms => fmt(ms/1000)+' с';
+const events = {
+  wait:'Ожидание данных и начала калибровки', calibrate:'Определение центра',
+  center:'Новый центр по Shift+Option', reset:'Разрыв данных или сброс датчика',
+  click:'Левый клик', button:'Удерживается кнопка мыши',
+  freeze:'Пауза 250 мс после клика',hold:'Ожидание нового показания'
+};
+function summary(){
+  const moves = samples.reduce((n,r)=>n+(r[2]==='move'),0);
+  const clicks = samples.filter(r=>r[2]==='click').length;
+  const skipped = samples.filter(r=>r[3]).length;
+  const label=meta.live?'За последние 10 с':time(meta.duration);
+  el('summary').textContent = samples.length
+    ? [label, 'Кадры '+samples.length.toLocaleString('ru'), 'Команды движения '+moves.toLocaleString('ru'), 'Клики '+clicks, 'Пропущенные тапы '+skipped].join('   ·   ')
+    : 'Нет кадров для графика. '+(meta.duration ? 'Время наблюдения '+time(meta.duration) : 'Сеанс не начался.');
+}
+
+if(meta.live) follow();
+else {
+  summary();
+  if(samples.length) init();
+  else document.querySelector('footer').hidden=true;
+}
+
+function follow(){
+  const stream=new EventSource('events');
+  const status=el('reason');
+  let view, idle, disconnected;
+  document.body.classList.add('streaming');
+  el('summary').textContent='Ожидание первых отчётов HID…';
+  function receive(event){
+    clearTimeout(idle);
+    clearTimeout(disconnected);disconnected=undefined;
+    const rows=JSON.parse(event.data);
+    if(event.type==='history')samples.length=0;
+    samples.push(...rows);
+    if(!samples.length){
+      status.textContent='Подключено · ожидание датчика';
+      return;
+    }
+    const now=samples.at(-1)[0];
+    while(now-samples[0][0]>10000 || samples.length>1500)samples.shift();
+    summary();
+    view ??= init();
+    view.refresh();
+    const last=samples.at(-1);
+    status.textContent=last[2]==='calibrate'?'Калибровка · смотрите прямо':
+      last[2]==='wait'?'Подготовка трекера':'Данные поступают';
+    idle=setTimeout(()=>status.textContent='Ожидание новых показаний…',700);
+  }
+  function finish(reason){
+    stream.close();
+    clearTimeout(idle);
+    clearTimeout(disconnected);
+    status.textContent=reason;
+    document.body.classList.remove('streaming');
+    if(view)view.freeze();
+    else {
+      el('summary').textContent='Трекер не передал данные для графика.';
+      document.querySelector('footer').hidden=true;
+    }
+  }
+  stream.addEventListener('history',receive);
+  stream.onmessage=receive;
+  stream.addEventListener('end',e=>finish(e.data));
+  stream.onerror=()=>{
+    clearTimeout(idle);
+    status.textContent='Нет связи с программой…';
+    disconnected ??= setTimeout(()=>finish('Соединение с программой закрыто.'),5000);
+  };
+}
+
+function init(){
+  el('viewer').hidden=false;
+  el('display').textContent='Экран '+meta.size.join(' × ');
+  const [width,height]=meta.size, [ox,oy]=meta.origin;
+  let streaming=!!meta.live;
+  let last=samples.length-1,duration=Math.max(1,meta.duration,samples[last][0]);
+  const seek=el('seek'), screen=el('screen');
+  screen.style.aspectRatio=width+'/'+height;
+  seek.max=last;
+  let index=0, axis=0, animation=0, best=-1;
+  const fullSpan=()=>meta.live ? 10000 : duration;
+  let from=0, spanMs=fullSpan();
+  function focus(){
+    const start=Math.max(0,duration-fullSpan());
+    from=streaming ? Math.max(0,duration-spanMs)
+      : Math.max(start,Math.min(duration-spanMs,samples[index][0]-spanMs/2));
+  }
+  el('zoom').hidden=fullSpan()<=3000;
+  el('zoom').onclick=()=>{
+    spanMs=spanMs===fullSpan()?3000:fullSpan();
+    el('zoom').setAttribute('aria-pressed',spanMs!==fullSpan());
+    focus();draw();
+  };
+  for(let i=0;!streaming && i<=last;i++){
+    const r=samples[i];
+    if(r[2]!=='move') continue;
+    const dx=Math.abs(r[6]-r[8]),dy=Math.abs(r[7]-r[9]);
+    if(Math.max(dx,dy)>best){best=Math.max(dx,dy);index=i;axis=+(dy>dx)}
+  }
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
+  const colors = {};
+  const left=44, right=16;
+  function canvas(node){
+    const w=node.clientWidth,h=node.clientHeight,d=Math.min(3,devicePixelRatio||1);
+    node.width=Math.round(w*d); node.height=Math.round(h*d);
+    const ctx=node.getContext('2d'); ctx.scale(d,d);
+    return {ctx,w,h};
+  }
+  function line(c,x,y,u,v,color,weight=1){
+    c.strokeStyle=color;c.lineWidth=weight;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+  }
+  function graph(name){
+    const angular=name==='angle';
+    const {ctx:c,w,h}=canvas(el(name));
+    const a=meta.origin[axis], b=a+meta.size[axis]-1;
+    const middle=(a+b)/2;
+    let limit=meta.range[axis];
+    if(angular) for(const r of samples) limit=Math.max(limit,Math.abs(r[4+axis]||0));
+    limit=Math.ceil(limit);
+    const lo=angular?-limit:a,hi=angular?limit:b;
+    const end=h-25,span=w-left-right;
+    const x=t=>left+span*(t-from)/spanMs;
+    const y=v=>end-(v-lo)/(hi-lo)*(end-10);
+    c.font='12px -apple-system,system-ui,sans-serif'; c.fillStyle=colors.dim;
+    c.textAlign='right';c.textBaseline='middle';
+    for(const n of [lo,angular?0:middle,hi]){
+      line(c,left,y(n),w-right,y(n),colors.grid);
+      c.fillText(String(Math.round(n)),left-7,y(n));
+    }
+    const ticks=Math.max(2,Math.min(8,Math.floor(span/74)));
+    c.textBaseline='bottom';
+    for(let i=0;i<=ticks;i++){
+      const t=from+spanMs*i/ticks;
+      c.textAlign=i===ticks?'right':i===0?'left':'center';
+      c.fillText(fmt(t/1000,spanMs<10000?2:1),x(t),h-1);
+    }
+    if(angular){
+      c.globalAlpha=.13;c.fillStyle=colors.angle;
+      c.fillRect(left,y(meta.dead),span,y(-meta.dead)-y(meta.dead));c.globalAlpha=1;
+    }
+    function plot(col,color,dashed){
+      c.beginPath();c.strokeStyle=color;c.lineWidth=dashed?1.6:2;
+      c.setLineDash(dashed?[5,4]:[]);
+      let previous=null;
+      for(const row of samples){
+        if(row[0]<from)continue;
+        if(row[0]>from+spanMs)break;
+        if(row[col]===null){previous=null;continue}
+        const t=row[0];
+        if(previous===null || t-previous>350) c.moveTo(x(t),y(row[col]));
+        else c.lineTo(x(t),y(row[col]));
+        previous=t;
+      }
+      c.stroke(); c.setLineDash([]);
+    }
+    if(angular) plot(4+axis,colors.angle,false);
+    else {plot(goal[axis],colors.aim,true);plot(pos[axis],colors.pos,false)}
+  }
+  function map(r){
+    const {ctx:c,w,h}=canvas(screen);
+    const x=v=>8+(v-ox)/(width-1)*(w-16),y=v=>8+(v-oy)/(height-1)*(h-16);
+    line(c,w/2,0,w/2,h,colors.grid);line(c,0,h/2,w,h/2,colors.grid);
+    c.globalAlpha=.42;
+    for(let i=index;i>0 && r[0]-samples[i-1][0]<1000;i--){
+      const v=samples[i],u=samples[i-1];
+      if(v[8]===null||u[8]===null||v[0]-u[0]>350) break;
+      line(c,x(u[8]),y(u[9]),x(v[8]),y(v[9]),colors.pos,2);
+    }
+    c.globalAlpha=1;
+    if(r[6]!==null){
+      c.strokeStyle=colors.aim;c.lineWidth=2;
+      c.beginPath(); c.arc(x(r[6]),y(r[7]),7,0,Math.PI*2);c.stroke();
+    }
+    if(r[8]!==null){
+      c.fillStyle=colors.pos;c.beginPath();c.arc(x(r[8]),y(r[9]),4.5,0,Math.PI*2);c.fill();
+    }
+  }
+  function describe(r){
+    const off=r[4+axis],g=r[goal[axis]],p=r[pos[axis]];
+    const tag=r[3]?' Тап пропущен.':'';
+    if(r[2]!=='move') return [events[r[2]],(r[2]==='calibrate'?'Центр определяется по серии устойчивых показаний.':'Курсор не перемещается.')+tag];
+    const prev=samples[index-1]?.[pos[axis]],d=prev==null?null:p-prev;
+    const heading=d===null?'Центр установлен':d===0?'Координата не изменилась':(axis?d>0?'Вниз':'Вверх':d>0?'Вправо':'Влево')+' на '+Math.abs(d)+' точ.';
+    let why=Math.abs(off)<=meta.dead?'В мёртвой зоне цель остаётся в центре.':
+      Math.abs(off)>=meta.range[axis]?'Достигнут предел угла. Цель на краю экрана.':
+      'Угол '+fmt(off)+'° задаёт цель '+g+' точ.';
+    if(d===null) why='Первая команда после калибровки задаёт исходное положение.';
+    else if(p!==g) why+=' После сглаживания и стабилизации до цели '+Math.abs(g-p)+' точ.';
+    else why+=' Координата совпала с целью.';
+    return [heading,why+tag];
+  }
+  function select(i){
+    index=Math.max(0,Math.min(last,i));seek.value=index;
+    const r=samples[index],clock=time(r[0]);
+    if(r[0]<from||r[0]>from+spanMs){focus();graph('angle');graph('pos')}
+    el('time').textContent=clock;seek.setAttribute('aria-valuetext',clock+' · HID '+r[1]);
+    el('packet').textContent='HID № '+r[1];
+    el('angles').textContent=r[4]===null?'—':fmt(r[4])+'° / '+fmt(r[5])+'°';
+    el('target').textContent=r[6]===null?'—':r[6]+' / '+r[7];
+    el('cursor').textContent=r[8]===null?'—':r[8]+' / '+r[9];
+    const [label,detail]=describe(r);
+    el('decision').textContent=label;el('detail').textContent=detail;
+    for(const l of document.querySelectorAll('.line')){
+      l.style.left=left+(l.parentNode.clientWidth-left-right)*(r[0]-from)/spanMs+'px';
+    }
+    map(r);
+  }
+  function draw(){
+    for(const key of ['grid','angle','pos','aim','dim'])colors[key]=css(key);
+    el('x').setAttribute('aria-pressed',axis===0);el('y').setAttribute('aria-pressed',axis===1);
+    el('sign').textContent=axis?'− вверх   /   + вниз':'− влево   /   + вправо';
+    el('range').textContent='До края ±'+meta.range[axis]+'° · Мёртвая зона ±'+fmt(meta.dead)+'°';
+    graph('angle');graph('pos');select(index);
+  }
+  function pause(){cancelAnimationFrame(animation);animation=0;el('play').textContent='Смотреть'}
+  function jump(i){pause();select(i)}
+  el('play').onclick=()=>{
+    if(animation){pause();return}
+    if(index===last)select(0);
+    const start=performance.now()-samples[index][0];
+    el('play').textContent='Пауза';
+    function tick(now){
+      let next=index;
+      while(next<last && samples[next+1][0]<=now-start) next++;
+      if(next!==index)select(next);
+      if(index===last)pause();else animation=requestAnimationFrame(tick);
+    }
+    animation=requestAnimationFrame(tick);
+  };
+  seek.oninput=()=>jump(Number(seek.value));
+  el('back').onclick=()=>jump(index-1);el('forward').onclick=()=>jump(index+1);
+  el('x').onclick=()=>{axis=0;draw()};el('y').onclick=()=>{axis=1;draw()};
+  for(const plot of document.querySelectorAll('.graph')){
+    function point(e){
+      const box=plot.getBoundingClientRect();
+      const t=from+spanMs*Math.max(0,Math.min(1,(e.clientX-box.left-left)/(box.width-left-right)));
+      let lo=0,hi=last;
+      while(lo<hi){const mid=(lo+hi)>>1;if(samples[mid][0]<t)lo=mid+1;else hi=mid}
+      if(lo>0 && t-samples[lo-1][0]<samples[lo][0]-t)lo--;
+      jump(lo);
+    }
+    plot.onpointerdown=e=>{if(!streaming){plot.setPointerCapture(e.pointerId);point(e)}};
+    plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))point(e)};
+  }
+  if(!streaming && duration>3000 && best>0){
+    spanMs=3000;
+    el('zoom').setAttribute('aria-pressed',true);
+    focus();
+  }
+  if(!streaming)draw();
+  new ResizeObserver(draw).observe(el('viewer'));
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+  return {
+    refresh(){
+      last=index=samples.length-1;
+      duration=Math.max(1,samples[last][0]);
+      seek.max=last;
+      focus();draw();
+    },
+    freeze(){streaming=false;draw()}
+  };
+}
+</script>
+</body></html>

@@ -1,10 +1,13 @@
 //! Pure cursor transitions. Only the macOS adapter reads input or sends events.
 #![forbid(unsafe_code)]
 
+mod live;
 mod macos;
+mod report;
 pub use macos::Pointer;
 use objc2_core_foundation::{CGPoint, CGRect};
 use objc2_core_graphics::CGEventFlags;
+pub use report::Report;
 use std::time::Duration;
 
 const SHIFT: u64 = CGEventFlags::MaskShift.bits();
@@ -45,26 +48,38 @@ fn axis(offset: f64, limit: f64) -> f64 {
     offset.signum() * ((offset.abs() - DEAD_ZONE) / (limit - DEAD_ZONE)).clamp(0.0, 1.0)
 }
 
+fn offset(center: [f64; 2], current: [f64; 2]) -> [f64; 2] {
+    [wrap(current[0] - center[0]), center[1] - current[1]]
+}
+
 fn target(center: [f64; 2], current: [f64; 2], range: [f64; 2]) -> [f64; 2] {
-    [
-        axis(wrap(current[0] - center[0]), range[0]),
-        axis(center[1] - current[1], range[1]),
-    ]
+    let [x, y] = offset(center, current);
+    [axis(x, range[0]), axis(y, range[1])]
 }
 
 // Share the time constant between the axes to preserve diagonals.
 fn smooth(previous: [f64; 2], goal: [f64; 2], dt: Duration) -> [f64; 2] {
     let distance = (goal[0] - previous[0]).hypot(goal[1] - previous[1]);
-    let tau = 0.055 + 0.125 / (1.0 + (distance / 0.11).powi(2));
-    let alpha = 1.0 - (-dt.as_secs_f64().min(0.05) / tau).exp();
+    // Reserve the strongest smoothing for the last few points around a target.
+    let tau = 0.070 + 0.170 / (1.0 + (distance / 0.008).powi(2));
+    // A delayed HID sample should not pull the cursor across the whole gap.
+    let alpha = 1.0 - (-dt.as_secs_f64().min(0.030) / tau).exp();
     std::array::from_fn(|i| previous[i] + (goal[i] - previous[i]) * alpha)
 }
 
-// Taper the dead band near the center and edges so each remains reachable.
-fn stabilize(previous: f64, current: f64) -> f64 {
-    let offset = current.abs();
-    let band = 0.009_f64.min(0.5 * offset.min(1.0 - offset));
-    previous.clamp(current - band, current + band)
+fn stabilize(previous: f64, filtered: f64, goal: f64) -> f64 {
+    // Taper both thresholds so the center and screen edges stay reachable.
+    let offset = filtered.abs();
+    let taper = 0.5 * offset.min(1.0 - offset);
+    let hold = 0.0045_f64.min(taper);
+    // Both signals must agree on direction. Don't overshoot a reversing target.
+    let confirmed = filtered.clamp(previous.min(goal), previous.max(goal));
+    if (confirmed - previous).abs() <= hold {
+        return previous;
+    }
+    // Let the moving band shrink as the filter catches up to a steady target.
+    let band = 0.012_f64.min(taper).min(0.5 * (goal - filtered).abs());
+    previous.clamp(confirmed - band, confirmed + band)
 }
 
 fn screen_point(bounds: CGRect, pos: [f64; 2]) -> CGPoint {
@@ -122,8 +137,9 @@ impl Aim {
                 filtered,
                 held,
             } => {
-                let filtered = smooth(filtered, target(center, angles, range), dt);
-                let held = std::array::from_fn(|i| stabilize(held[i], filtered[i]));
+                let goal = target(center, angles, range);
+                let filtered = smooth(filtered, goal, dt);
+                let held = std::array::from_fn(|i| stabilize(held[i], filtered[i], goal[i]));
                 Self::Tracking {
                     center,
                     filtered,

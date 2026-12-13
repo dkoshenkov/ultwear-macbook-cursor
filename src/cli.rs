@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
     name = "ult-probe",
     about = "Sony ULT WEAR на macOS. Запуск без параметров показывает службы Bluetooth и HID.",
     disable_help_subcommand = true,
-    after_help = "--tap включает клик при Play/Pause, в том числе при возможной автопаузе.\nПримеры запуска\n  ult-probe --pointer 60 --tap\n  ult-probe --pointer 60 24 16\n  ult-probe --tap-test 30\n\nControl+Option останавливает управление, Shift+Option задаёт центр заново."
+    after_help = "--tap включает клик при Play/Pause, в том числе при возможной автопаузе.\nПримеры запуска\n  ult-probe --pointer 60 --tap\n  ult-probe --pointer 60 24 16\n  ult-probe --pointer 0 --live --report motion.html\n  ult-probe --tap-test 30\n\nControl+Option останавливает управление, Shift+Option задаёт центр заново."
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -44,6 +44,12 @@ pub enum Mode {
         /// Левый клик по Play/Pause. Срабатывание возможно и при автопаузе
         #[arg(long)]
         tap: bool,
+        /// Показывать движение в браузере в реальном времени
+        #[arg(long)]
+        live: bool,
+        /// Сохранить локальный график движения после сеанса в новый HTML-файл
+        #[arg(long, value_name = "ПУТЬ.html")]
+        report: Option<std::path::PathBuf>,
     },
 }
 

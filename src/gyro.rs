@@ -1,5 +1,7 @@
 use crate::pointer::Pointer;
-use objc2_core_foundation::{CFDictionary, CFNumber, CFRunLoop, CFString, kCFRunLoopDefaultMode};
+use objc2_core_foundation::{
+    CFDictionary, CFNumber, CFRetained, CFRunLoop, CFSet, CFString, kCFRunLoopDefaultMode,
+};
 use objc2_io_kit::{IOHIDDevice, IOHIDManager, IOHIDReportType};
 use std::{
     cell::Cell,
@@ -32,7 +34,7 @@ fn feature(device: &IOHIDDevice, id: u8) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-pub fn run(seconds: u64, pointer: Option<Pointer>) -> Result<(), String> {
+fn tracker_manager() -> CFRetained<IOHIDManager> {
     let manager = IOHIDManager::new(None, 0);
     // Match only the Sony ULT WEAR custom sensor, never keyboards or trackpads.
     let keys = ["VendorID", "ProductID", "DeviceUsagePage", "DeviceUsage"].map(CFString::from_str);
@@ -44,7 +46,39 @@ pub fn run(seconds: u64, pointer: Option<Pointer>) -> Result<(), String> {
     unsafe {
         manager.set_device_matching(Some(dict.as_opaque()));
     }
-    let devices = manager.devices().ok_or("macOS не опубликовала HID трекера ULT WEAR. Переподключите наушники по Bluetooth и повторите.")?;
+    manager
+}
+
+pub fn run(seconds: u64, pointer: Option<Pointer<'_>>) -> Result<(), String> {
+    const WAIT: Duration = Duration::from_secs(8);
+    const POLL: Duration = Duration::from_millis(200);
+    install_stop();
+    let start = Instant::now();
+    let mut waiting = false;
+    while !stopped() {
+        // A fresh snapshot can see a tracker published after the audio connection.
+        let manager = tracker_manager();
+        let devices = manager.devices();
+        if stopped() || (pointer.is_some() && Pointer::stop_requested()) {
+            return Ok(());
+        }
+        if let Some(devices) = devices.filter(|set| set.count() > 0) {
+            return run_tracker(&devices, seconds, pointer);
+        }
+        let remaining = WAIT.saturating_sub(start.elapsed());
+        if remaining.is_zero() {
+            return Err("За 8 с macOS не обнаружила HID трекера ULT WEAR. Переподключите наушники по Bluetooth и повторите.".into());
+        }
+        if !waiting {
+            eprintln!("Жду появления HID трекера ULT WEAR до 8 с. Для отмены нажмите Ctrl+C.");
+            waiting = true;
+        }
+        std::thread::sleep(POLL.min(remaining));
+    }
+    Ok(())
+}
+
+fn run_tracker(devices: &CFSet, seconds: u64, pointer: Option<Pointer<'_>>) -> Result<(), String> {
     if devices.count() != 1 {
         return Err(format!(
             "Ожидался один трекер ULT WEAR, найдено {}.",
@@ -157,10 +191,22 @@ impl Samples {
         }
     }
 
-    fn validate(self) -> Result<(), String> {
+    // Identical startup reports must not calibrate the cursor or arm clicks.
+    fn motion(self) -> Option<[i16; 6]> {
+        self.last.filter(|_| self.changes > 0)
+    }
+
+    fn validate(self) -> Result<(), &'static str> {
         match (self.count, self.changes) {
-            (0, _) => Err("Нет отчётов движения. Проверьте вывод стереозвука на ULT WEAR.".into()),
-            (_, 0) => Err("Показания не менялись на протяжении замера.".into()),
+            (0, _) if self.invalid > 0 => {
+                Err("HID открыт, но формат отчётов движения не распознан.")
+            }
+            (0, _) => Err(
+                "HID открыт, но отчёты не поступают. Наденьте ULT WEAR, выберите их для стереовывода и проверьте данные через --gyro 10.",
+            ),
+            (_, 0) => Err(
+                "Отчёты HID приходят, но показания не меняются. Проверьте посадку наушников и стереовывод на ULT WEAR.",
+            ),
             _ => Ok(()),
         }
     }
@@ -172,10 +218,13 @@ struct Timing {
     last_change: Duration,
     printed: usize,
     next_print: Duration,
+    // Restore this inactive mode briefly before a single retry during startup.
+    retry_from: Option<u8>,
 }
 
 struct Actions {
     start_silence: bool,
+    retry_from: Option<u8>,
     print: Option<[i16; 6]>,
 }
 
@@ -194,6 +243,7 @@ impl Timing {
         };
         let idle = now.saturating_sub(last_change);
         if pointing && idle > Duration::from_secs(5) {
+            samples.validate()?;
             return Err("Нет свежих данных трекера 5 секунд. Управление остановлено.");
         }
         let delay = if pointing {
@@ -204,7 +254,15 @@ impl Timing {
         let print = samples
             .last
             .filter(|_| !pointing && now >= self.next_print && samples.count > self.printed);
+        // The first changing report permanently cancels the startup retry.
+        let mut pending = self.retry_from.filter(|_| samples.changes == 0);
+        let retry_from = if playing && now >= Duration::from_secs(2) {
+            pending.take()
+        } else {
+            None
+        };
         let next = Self {
+            retry_from: pending,
             changes: samples.changes,
             last_change,
             printed: print.map_or(self.printed, |_| samples.count),
@@ -214,6 +272,7 @@ impl Timing {
             next,
             Actions {
                 start_silence: !playing && idle >= delay,
+                retry_from,
                 print,
             },
         ))
@@ -240,7 +299,7 @@ unsafe extern "C-unwind" fn input(
     reports.update(|samples| samples.record(report));
 }
 
-fn inspect(device: &IOHIDDevice, seconds: u64, pointer: Option<Pointer>) -> Result<(), String> {
+fn inspect(device: &IOHIDDevice, seconds: u64, pointer: Option<Pointer<'_>>) -> Result<(), String> {
     let info = feature(device, 2)?;
     if info.len() != 40 || !info.starts_with(b"\x02#AndroidHeadTracker#1.0") {
         return Err("Неизвестный формат трекера. Режим не менялся.".into());
@@ -250,7 +309,6 @@ fn inspect(device: &IOHIDDevice, seconds: u64, pointer: Option<Pointer>) -> Resu
         return Err("Неизвестный формат режима HID.".into());
     };
     println!("Android Head Tracker 1.0 · исходный режим {original:#04x}.");
-    install_stop();
     let reports = Cell::new(Samples::default());
     let mut buf = [0u8; 64];
     let capacity = buf.len().cast_signed();
@@ -267,19 +325,20 @@ fn inspect(device: &IOHIDDevice, seconds: u64, pointer: Option<Pointer>) -> Resu
         );
         device.schedule_with_run_loop(&loop_ref, mode);
     }
-    let change = original & 3 != 3;
+    let restore = (original & 3 != 3).then_some(original);
     // Keep cleanup on the common path, including a failed activation or session.
-    let activation = if change {
+    let activation = if restore.is_some() {
         set_state(device, ACTIVE)
     } else {
         Ok(())
     };
-    let result = activation.and_then(|()| run_session(mode, &reports, seconds, pointer));
+    let result =
+        activation.and_then(|()| run_session(device, restore, mode, &reports, seconds, pointer));
     unsafe {
         device.unschedule_from_run_loop(&loop_ref, mode);
         device.register_input_report_callback(buffer, capacity, None, std::ptr::null_mut());
     }
-    if change {
+    if let Some(original) = restore {
         set_state(device, original)
             .map_err(|e| format!("Не удалось подтвердить восстановление {original:#04x}: {e}"))?;
         println!("Исходный режим {original:#04x} восстановлен и проверен.");
@@ -288,13 +347,15 @@ fn inspect(device: &IOHIDDevice, seconds: u64, pointer: Option<Pointer>) -> Resu
 }
 
 fn run_session(
+    device: &IOHIDDevice,
+    retry_from: Option<u8>,
     mode: &CFString,
     reports: &Cell<Samples>,
     seconds: u64,
-    mut pointer: Option<Pointer>,
+    mut pointer: Option<Pointer<'_>>,
 ) -> Result<(), String> {
-    if let Some(p) = &pointer {
-        p.start();
+    if let Some(p) = &mut pointer {
+        p.start(seconds);
     } else {
         let _ = writeln!(
             std::io::stdout(),
@@ -310,7 +371,10 @@ fn run_session(
     let pointing = pointer.is_some();
     let poll_interval = if pointing { 0.008 } else { 0.025 };
     let start = Instant::now();
-    let mut timing = Timing::default();
+    let mut timing = Timing {
+        retry_from,
+        ..Timing::default()
+    };
     let mut silence: Option<Silence> = None;
     let mut hotkey_stop = false;
 
@@ -339,8 +403,20 @@ fn run_session(
                 Silence::start(remaining).map_err(|err| format!("Ошибка запуска тишины: {err}"))?,
             );
         }
+        if let Some(original) = actions.retry_from {
+            let _ = writeln!(
+                std::io::stdout(),
+                "Нет изменений показаний. Повторно включаю трекер во время воспроизведения тишины."
+            );
+            set_state(device, original)?;
+            if stopped() {
+                break;
+            }
+            set_state(device, ACTIVE)?;
+            continue;
+        }
         if let Some(p) = &mut pointer
-            && !p.update(elapsed, samples.count, samples.resets, samples.last)?
+            && !p.update(elapsed, samples.count, samples.resets, samples.motion())?
         {
             hotkey_stop = true;
             break;
@@ -351,16 +427,23 @@ fn run_session(
     }
 
     let samples = reports.get();
-    print_summary(start.elapsed(), samples);
+    let elapsed = start.elapsed();
+    print_summary(elapsed, samples);
     let interrupted = hotkey_stop || stopped();
-    if let Some(p) = pointer {
-        p.finish(interrupted)?;
+    if !interrupted {
+        samples.validate()?;
     }
-    if interrupted {
-        Ok(())
-    } else {
-        samples.validate()
+    if let Some(mut p) = pointer {
+        let reason = if hotkey_stop {
+            "Нажаты Control+Option.".to_owned()
+        } else if interrupted {
+            "Получен сигнал остановки (Ctrl+C или SIGTERM).".to_owned()
+        } else {
+            format!("Истёк таймер {seconds} с.")
+        };
+        p.finish(interrupted, elapsed, &reason)?;
     }
+    Ok(())
 }
 
 fn print_summary(elapsed: Duration, samples: Samples) {

@@ -1,4 +1,4 @@
-use super::{Action, Aim, Frame, State, stopping};
+use super::{Action, Aim, Frame, Report, State, stopping};
 use crate::tap::Taps;
 use objc2_core_foundation::{CFRetained, CGPoint, CGRect};
 use objc2_core_graphics::{
@@ -24,15 +24,20 @@ fn click_events(point: CGPoint) -> Result<[CFRetained<CGEvent>; 2], &'static str
     ])
 }
 
-pub struct Pointer {
+pub struct Pointer<'a> {
     bounds: CGRect,
     range: [f64; 2],
     state: State,
     taps: Option<Taps>,
+    report: Option<&'a mut Report>,
 }
 
-impl Pointer {
-    pub fn new(range: [f64; 2], taps: Option<Taps>) -> Result<Self, String> {
+impl<'a> Pointer<'a> {
+    pub fn new(
+        range: [f64; 2],
+        taps: Option<Taps>,
+        report: Option<&'a mut Report>,
+    ) -> Result<Self, String> {
         let bounds = CGDisplayBounds(CGMainDisplayID());
         if bounds.size.width < 2. || bounds.size.height < 2. {
             return Err("Нет основного дисплея macOS.".into());
@@ -42,10 +47,27 @@ impl Pointer {
             range,
             state: State::initial(),
             taps,
+            report,
         })
     }
 
-    pub fn start(&self) {
+    pub fn stop_requested() -> bool {
+        stopping(CGEventSource::flags_state(CGEventSourceStateID::CombinedSessionState).bits())
+    }
+
+    pub fn start(&mut self, seconds: u64) {
+        if let Some(report) = &mut self.report {
+            report.start(self.bounds, self.range);
+        }
+        let mut out = std::io::stdout();
+        if seconds > 0 {
+            let _ = writeln!(
+                out,
+                "Таймер {seconds} с, включая калибровку. Для работы без таймера укажите --pointer 0."
+            );
+        } else {
+            let _ = writeln!(out, "Без таймера.");
+        }
         if self.taps.is_some() {
             let _ = writeln!(
                 std::io::stdout(),
@@ -129,11 +151,17 @@ impl Pointer {
         {
             let _ = writeln!(out, "Центр установлен. Управление включено.");
         }
+        if let Some(report) = &mut self.report {
+            report.record(input, next, &action)?;
+        }
         self.state = next;
         Ok(true)
     }
 
-    pub fn finish(&self, stopped: bool) -> Result<(), String> {
+    pub fn finish(&mut self, stopped: bool, elapsed: Duration, reason: &str) -> Result<(), String> {
+        if let Some(report) = &mut self.report {
+            report.end(elapsed, reason);
+        }
         if self.state.moves == 0 && !stopped {
             return Err(
                 "Не удалось откалибровать центр. Держите голову ровно в начале сеанса.".into(),
@@ -141,7 +169,7 @@ impl Pointer {
         }
         let _ = writeln!(
             std::io::stdout(),
-            "Управление остановлено. Обновлений курсора: {}.",
+            "Управление остановлено. {reason} Обновлений курсора: {}.",
             self.state.moves
         );
         Ok(())

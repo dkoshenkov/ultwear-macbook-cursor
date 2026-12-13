@@ -19,6 +19,8 @@ fn modes_and_limits() {
                 seconds: 0,
                 angles: vec![],
                 tap: false,
+                live: false,
+                report: None,
             },
         ),
         (
@@ -27,6 +29,8 @@ fn modes_and_limits() {
                 seconds: 0,
                 angles: vec![],
                 tap: true,
+                live: false,
+                report: None,
             },
         ),
         (
@@ -35,6 +39,8 @@ fn modes_and_limits() {
                 seconds: 60,
                 angles: vec![],
                 tap: true,
+                live: false,
+                report: None,
             },
         ),
         (
@@ -43,12 +49,39 @@ fn modes_and_limits() {
                 seconds: 0,
                 angles: vec![24., 16.],
                 tap: false,
+                live: false,
+                report: None,
             },
         ),
     ] {
         assert_eq!(parse(command).unwrap(), Some(mode));
     }
+    assert_eq!(
+        parse("--pointer 60 24 16 --tap --report motion.html").unwrap(),
+        Some(Mode::Pointer {
+            seconds: 60,
+            angles: vec![24., 16.],
+            tap: true,
+            live: false,
+            report: Some("motion.html".into())
+        })
+    );
     for args in [
+        "--pointer --live",
+        "pointer 0 --live --tap --report motion.html",
+    ] {
+        assert!(matches!(
+            parse(args).unwrap(),
+            Some(Mode::Pointer { live: true, .. })
+        ));
+    }
+    for args in [
+        "--live",
+        "--gyro 10 --live",
+        "--pointer --live --live",
+        "--report other.html",
+        "--gyro 10 --report other.html",
+        "--pointer --report",
         "--tap",
         "--tap-test 30 --tap",
         "--gyro 0",

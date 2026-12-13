@@ -54,3 +54,65 @@ fn report_statistics_and_idle_actions() {
             .is_none()
     );
 }
+
+#[test]
+fn startup_retry_requires_audio_and_runs_only_once() {
+    let ms = Duration::from_millis;
+    for pointing in [true, false] {
+        let timing = Timing {
+            retry_from: Some(0x10),
+            ..Timing::default()
+        };
+        let empty = Samples::default();
+        let (timing, early) = timing.tick(ms(1999), empty, pointing, true).unwrap();
+        assert_eq!(early.retry_from, None);
+        let (timing, silent) = timing.tick(ms(2000), empty, pointing, false).unwrap();
+        assert!(silent.start_silence);
+        assert_eq!(silent.retry_from, None);
+        let (timing, retry) = timing.tick(ms(2300), empty, pointing, true).unwrap();
+        assert_eq!(retry.retry_from, Some(0x10));
+        assert_eq!(
+            timing
+                .tick(ms(4900), empty, pointing, true)
+                .unwrap()
+                .1
+                .retry_from,
+            None
+        );
+        assert_eq!(
+            timing.tick(ms(5001), empty, pointing, true).is_err(),
+            pointing
+        );
+    }
+}
+
+#[test]
+fn startup_ignores_frozen_data_and_leaves_existing_sessions_alone() {
+    let frozen = (0..100).fold(Samples::default(), |s, _| s.record(Some(([0; 6], 1))));
+    let live = frozen.record(Some(([12; 6], 1)));
+    assert_eq!(frozen.motion(), None);
+    assert_eq!(live.motion(), Some([12; 6]));
+    let tick = |t: Timing, samples| t.tick(Duration::from_secs(2), samples, true, true).unwrap();
+    let ours = Timing {
+        retry_from: Some(0),
+        ..Timing::default()
+    };
+    assert_eq!(tick(ours, frozen).1.retry_from, Some(0));
+    assert_eq!(tick(Timing::default(), frozen).1.retry_from, None);
+    let (active, actions) = tick(ours, live);
+    assert_eq!(actions.retry_from, None);
+    assert_eq!(active.retry_from, None);
+    assert_eq!(
+        active
+            .tick(Duration::from_secs(6), live, true, true)
+            .unwrap()
+            .1
+            .retry_from,
+        None
+    );
+    assert!(
+        active
+            .tick(Duration::from_secs(8), live, true, true)
+            .is_err()
+    );
+}

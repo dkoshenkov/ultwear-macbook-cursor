@@ -150,6 +150,24 @@ fn diagnose(device: &Device, seconds: Option<u64>) -> Result<(), String> {
 }
 
 fn run(mode: Option<Mode>) -> Result<(), String> {
+    let mut report = match &mode {
+        Some(Mode::Pointer { report, live, .. }) if *live || report.is_some() => {
+            pointer::Report::create(report.as_deref(), *live)?
+        }
+        _ => return dispatch(mode, None),
+    };
+    let result = dispatch(mode, Some(&mut report));
+    // Finalize even on a failed connection, after the HID cleanup path.
+    if let Err(err) = report.finish(result.as_ref().err().map(String::as_str)) {
+        return Err(match result {
+            Err(cause) => format!("{cause}\n{err}"),
+            Ok(()) => err,
+        });
+    }
+    result
+}
+
+fn dispatch(mode: Option<Mode>, report: Option<&mut pointer::Report>) -> Result<(), String> {
     let device = headset()?;
     match mode {
         Some(Mode::TapTest { seconds }) => tap::test(address(&device)?, seconds),
@@ -157,12 +175,13 @@ fn run(mode: Option<Mode>) -> Result<(), String> {
             seconds,
             angles,
             tap,
+            ..
         }) => {
             let range = angles.try_into().unwrap_or([18., 12.]);
             let taps = tap
                 .then(|| tap::Taps::open(address(&device)?, true))
                 .transpose()?;
-            gyro::run(seconds, Some(pointer::Pointer::new(range, taps)?))
+            gyro::run(seconds, Some(pointer::Pointer::new(range, taps, report)?))
         }
         Some(Mode::Gyro { seconds }) => {
             println!("ULT WEAR подключены.");
