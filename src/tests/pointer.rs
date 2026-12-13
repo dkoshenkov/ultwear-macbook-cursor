@@ -43,9 +43,10 @@ fn calibration_handles_wrap_and_restarts_after_a_gap() {
             RANGE,
         )
     });
-    let Aim::Tracking { center, .. } = aim else {
+    let Aim::Tracking { center, filter } = aim else {
         panic!("expected calibrated aim")
     };
+    assert_eq!(filter, Filter::default());
     assert_eq!(target(center, [179.9, 0.2], RANGE), [0.; 2]);
     let state = State {
         aim,
@@ -58,11 +59,40 @@ fn calibration_handles_wrap_and_restarts_after_a_gap() {
 }
 
 #[test]
+fn compensation_stays_within_both_targets_and_stops_on_reversal() {
+    for sign in [-1., 1.] {
+        let lead = |previous, goal| compensate(0., -sign, sign * previous, sign * goal);
+        assert_eq!(lead(0.9, 0.8), sign * 0.04);
+        assert_eq!(lead(0.01, 0.8), sign * 0.01);
+        assert_eq!(lead(0.8, 0.02), sign * 0.02);
+        assert_eq!(lead(-0.2, 0.3), 0.);
+        assert_eq!(lead(0.2, -0.3), 0.);
+        assert_eq!(lead(-0.2, -0.3), 0.);
+    }
+}
+
+#[test]
+fn lead_requires_a_second_sample_and_never_feeds_back_into_smoothing() {
+    let goal = target([0.; 2], [6., 0.], RANGE);
+    let dt = Duration::from_millis(20);
+    let first = Filter::default().step(goal, dt);
+    let second = first.step(goal, dt);
+    assert_eq!(first.held[0], stabilize(0., first.filtered[0], goal[0]));
+    assert_eq!(screen_point(bounds(), first.held).x, 912.);
+    assert_eq!(screen_point(bounds(), second.held).x, 997.);
+    assert_eq!(second.filtered, smooth(first.filtered, goal, 0.020));
+    assert_eq!(second.held[1], 0.);
+    assert_eq!(
+        first.step(goal, Duration::from_millis(30)),
+        first.step(goal, Duration::from_millis(200))
+    );
+}
+
+#[test]
 fn tremor_is_held_off_center_but_deliberate_motion_reaches_the_edge() {
     let mut aim = Aim::Tracking {
         center: [0.; 2],
-        held: [0.; 2],
-        filtered: [0.; 2],
+        filter: Filter::default(),
     };
     let mut reference = 0.;
     let dt = Duration::from_millis(20);
@@ -79,9 +109,10 @@ fn tremor_is_held_off_center_but_deliberate_motion_reaches_the_edge() {
             _ => 22.,
         };
         aim = aim.step(dt * i, dt, [yaw, 0.], RANGE);
-        let Aim::Tracking { held, .. } = aim else {
+        let Aim::Tracking { filter, .. } = aim else {
             panic!()
         };
+        let held = filter.held;
         if i == 99 {
             reference = held[0];
             assert!(reference > 0.3);
@@ -101,8 +132,12 @@ fn brief_deflection_is_rejected_but_a_sustained_fine_adjustment_lands() {
     let start = target([0.; 2], [6., 4.], RANGE);
     let mut aim = Aim::Tracking {
         center: [0.; 2],
-        filtered: start,
-        held: start,
+        filter: Filter {
+            filtered: start,
+            slow: start,
+            previous_goal: start,
+            held: start,
+        },
     };
     for i in 1..=90 {
         let angles = match i {
@@ -111,9 +146,10 @@ fn brief_deflection_is_rejected_but_a_sustained_fine_adjustment_lands() {
             _ => [6.2, 4.15], // A smaller but persistent correction.
         };
         aim = aim.step(dt * i, dt, angles, RANGE);
-        let Aim::Tracking { held, .. } = aim else {
+        let Aim::Tracking { filter, .. } = aim else {
             panic!("lost tracking");
         };
+        let held = filter.held;
         if i <= 30 {
             assert_eq!(held, start);
         }

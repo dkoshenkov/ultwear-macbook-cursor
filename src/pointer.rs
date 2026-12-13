@@ -58,13 +58,23 @@ fn target(center: [f64; 2], current: [f64; 2], range: [f64; 2]) -> [f64; 2] {
 }
 
 // Share the time constant between the axes to preserve diagonals.
-fn smooth(previous: [f64; 2], goal: [f64; 2], dt: Duration) -> [f64; 2] {
+fn smooth(previous: [f64; 2], goal: [f64; 2], seconds: f64) -> [f64; 2] {
     let distance = (goal[0] - previous[0]).hypot(goal[1] - previous[1]);
     // Reserve the strongest smoothing for the last few points around a target.
     let tau = 0.070 + 0.170 / (1.0 + (distance / 0.008).powi(2));
-    // A delayed HID sample should not pull the cursor across the whole gap.
-    let alpha = 1.0 - (-dt.as_secs_f64().min(0.030) / tau).exp();
+    let alpha = 1.0 - (-seconds / tau).exp();
     std::array::from_fn(|i| previous[i] + (goal[i] - previous[i]) * alpha)
+}
+
+fn between(value: f64, a: f64, b: f64) -> f64 {
+    value.clamp(a.min(b), a.max(b))
+}
+
+fn compensate(filtered: f64, slow: f64, previous_goal: f64, goal: f64) -> f64 {
+    // Both targets must support the correction, even on the first frame of a turn.
+    let lead = (0.8 * (filtered - slow)).clamp(-0.04, 0.04);
+    let confirmed = between(filtered + lead, filtered, previous_goal);
+    between(confirmed, filtered, goal)
 }
 
 fn stabilize(previous: f64, filtered: f64, goal: f64) -> f64 {
@@ -73,13 +83,42 @@ fn stabilize(previous: f64, filtered: f64, goal: f64) -> f64 {
     let taper = 0.5 * offset.min(1.0 - offset);
     let hold = 0.0045_f64.min(taper);
     // Both signals must agree on direction. Don't overshoot a reversing target.
-    let confirmed = filtered.clamp(previous.min(goal), previous.max(goal));
+    let confirmed = between(filtered, previous, goal);
     if (confirmed - previous).abs() <= hold {
         return previous;
     }
     // Let the moving band shrink as the filter catches up to a steady target.
     let band = 0.012_f64.min(taper).min(0.5 * (goal - filtered).abs());
     previous.clamp(confirmed - band, confirmed + band)
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Filter {
+    filtered: [f64; 2],
+    slow: [f64; 2],
+    previous_goal: [f64; 2],
+    held: [f64; 2],
+}
+
+impl Filter {
+    fn step(self, goal: [f64; 2], dt: Duration) -> Self {
+        // Use the same bounded time step for both paths after a delayed HID report.
+        let seconds = dt.as_secs_f64().min(0.030);
+        let filtered = smooth(self.filtered, goal, seconds);
+        let decay = (-seconds / 0.080).exp();
+        let slow = std::array::from_fn(|i| decay * self.slow[i] + (1.0 - decay) * filtered[i]);
+        let held = std::array::from_fn(|i| {
+            let corrected = compensate(filtered[i], slow[i], self.previous_goal[i], goal[i]);
+            stabilize(self.held[i], corrected, goal[i])
+        });
+        // Keep the correction out of the smoothing feedback loop.
+        Self {
+            filtered,
+            slow,
+            previous_goal: goal,
+            held,
+        }
+    }
 }
 
 fn screen_point(bounds: CGRect, pos: [f64; 2]) -> CGPoint {
@@ -101,8 +140,7 @@ enum Aim {
     },
     Tracking {
         center: [f64; 2],
-        filtered: [f64; 2],
-        held: [f64; 2],
+        filter: Filter,
     },
 }
 
@@ -125,27 +163,16 @@ impl Aim {
                 if n >= 12 && now.saturating_sub(since) >= Duration::from_millis(500) {
                     Self::Tracking {
                         center: mean,
-                        filtered: [0.; 2],
-                        held: [0.; 2],
+                        filter: Filter::default(),
                     }
                 } else {
                     Self::Calibrating { mean, since, n }
                 }
             }
-            Self::Tracking {
+            Self::Tracking { center, filter } => Self::Tracking {
                 center,
-                filtered,
-                held,
-            } => {
-                let goal = target(center, angles, range);
-                let filtered = smooth(filtered, goal, dt);
-                let held = std::array::from_fn(|i| stabilize(held[i], filtered[i], goal[i]));
-                Self::Tracking {
-                    center,
-                    filtered,
-                    held,
-                }
-            }
+                filter: filter.step(target(center, angles, range), dt),
+            },
         }
     }
 }
@@ -264,7 +291,7 @@ impl State {
             ..next
         };
         let position = match aim {
-            Aim::Tracking { held, .. } => Some(held),
+            Aim::Tracking { filter, .. } => Some(filter.held),
             _ => None,
         };
         (next, position)
