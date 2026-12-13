@@ -161,3 +161,6 @@ fn compare_adaptive_hold_on_ninety_tones() {
 
 #[path = "spectral.rs"]
 mod spectral;
+
+#[path = "fine_aim.rs"]
+mod fine_aim;
