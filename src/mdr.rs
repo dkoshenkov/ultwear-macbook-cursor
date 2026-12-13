@@ -6,7 +6,7 @@ use objc2_io_bluetooth::{
 };
 use std::{
     ffi::c_void,
-    sync::Mutex,
+    sync::{Mutex, MutexGuard},
     time::{Duration, Instant},
 };
 
@@ -16,12 +16,17 @@ const ESC: u8 = 0x3d;
 const ACK: u8 = 1;
 const MDR: u8 = 0x0c;
 const MDR2: u8 = 0x0e;
+const MAX_FRAME: usize = 65_536;
+
+fn checksum(bytes: &[u8]) -> u8 {
+    bytes.iter().copied().fold(0, u8::wrapping_add)
+}
 
 fn frame(kind: u8, seq: u8, payload: &[u8]) -> Vec<u8> {
     let mut raw = vec![kind, seq];
     raw.extend((payload.len() as u32).to_be_bytes());
     raw.extend(payload);
-    raw.push(raw.iter().copied().fold(0, u8::wrapping_add));
+    raw.push(checksum(&raw));
     let mut out = vec![START];
     for b in raw {
         match b {
@@ -34,23 +39,19 @@ fn frame(kind: u8, seq: u8, payload: &[u8]) -> Vec<u8> {
 }
 
 fn decode(bytes: &[u8]) -> Option<Vec<u8>> {
-    let mut raw = Vec::new();
+    let mut raw = Vec::with_capacity(bytes.len());
     let mut iter = bytes.iter().copied();
     while let Some(b) = iter.next() {
-        raw.push(if b == ESC {
-            let code = iter.next()?;
-            if !matches!(code, 0x2c..=0x2e) {
-                return None;
-            }
-            code | 0x10
-        } else {
-            b
-        });
+        let value = match b {
+            ESC => iter.next().filter(|code| (0x2c..=0x2e).contains(code))? | 0x10,
+            _ => b,
+        };
+        raw.push(value);
     }
     let sum = raw.pop()?;
-    let size = u32::from_be_bytes(raw.get(2..6)?.try_into().ok()?) as usize;
-    (size == raw.len() - 6 && raw[1] <= 1 && sum == raw.iter().copied().fold(0, u8::wrapping_add))
-        .then_some(raw)
+    let (header, payload) = raw.split_first_chunk::<6>()?;
+    let size = u32::from_be_bytes(header[2..].try_into().ok()?) as usize;
+    (size == payload.len() && header[1] <= 1 && sum == checksum(&raw)).then_some(raw)
 }
 
 #[derive(Default)]
@@ -62,32 +63,44 @@ struct Buffer {
 }
 
 impl Buffer {
+    fn validate(&self) -> Result<(), String> {
+        if self.invalid != 0 || self.in_frame {
+            return Err(format!(
+                "Есть неполные или повреждённые данные (ошибок: {}).",
+                self.invalid
+            ));
+        }
+        Ok(())
+    }
+
     // Consume each chunk and reuse the owned vectors across callbacks.
     fn feed(self, data: &[u8]) -> Self {
-        data.iter().copied().fold(self, |mut buf, b| {
-            match b {
-                START => {
-                    buf.invalid += usize::from(buf.in_frame);
-                    buf.pending.clear();
-                    buf.in_frame = true;
-                }
-                END if buf.in_frame => {
-                    buf.in_frame = false;
-                    if let Some(packet) = decode(&buf.pending) {
-                        buf.packets.push(packet);
-                    } else {
-                        buf.invalid += 1;
-                    }
-                }
-                _ if !buf.in_frame => buf.invalid += 1,
-                _ if buf.pending.len() >= 65536 => {
-                    buf.invalid += 1;
-                    buf.in_frame = false;
-                }
-                _ => buf.pending.push(b),
+        data.iter().copied().fold(self, Self::feed_byte)
+    }
+
+    fn feed_byte(mut self, byte: u8) -> Self {
+        match byte {
+            START => {
+                self.invalid += usize::from(self.in_frame);
+                self.pending.clear();
+                self.in_frame = true;
             }
-            buf
-        })
+            END if self.in_frame => {
+                self.in_frame = false;
+                if let Some(packet) = decode(&self.pending) {
+                    self.packets.push(packet);
+                } else {
+                    self.invalid += 1;
+                }
+            }
+            _ if !self.in_frame => self.invalid += 1,
+            _ if self.pending.len() >= MAX_FRAME => {
+                self.invalid += 1;
+                self.in_frame = false;
+            }
+            _ => self.pending.push(byte),
+        }
+        self
     }
 }
 
@@ -103,16 +116,27 @@ define_class!(
             if !ptr.is_null() && len != 0 {
                 // IOBluetooth guarantees the buffer for the duration of this call.
                 let bytes = unsafe { std::slice::from_raw_parts(ptr.cast::<u8>(), len) };
-                let mut buffer = self.ivars().lock().unwrap();
-                *buffer = std::mem::take(&mut *buffer).feed(bytes);
+                // A poisoned lock is reported by the reader, never unwind into Bluetooth.
+                if let Ok(mut buffer) = self.buffer() {
+                    *buffer = std::mem::take(&mut *buffer).feed(bytes);
+                }
             }
         }
     }
 );
 
+impl Receiver {
+    fn buffer(&self) -> Result<MutexGuard<'_, Buffer>, &'static str> {
+        self.ivars()
+            .lock()
+            .map_err(|_| "Ошибка буфера приёма Sony MDR.")
+    }
+}
+
 fn send(ch: &Channel, mut bytes: Vec<u8>) -> Result<(), String> {
-    // All outbound frames fit in a single RFCOMM packet and live until writeSync returns.
-    let rc = unsafe { ch.writeSync_length(bytes.as_mut_ptr().cast(), bytes.len() as u16) };
+    let len = u16::try_from(bytes.len()).map_err(|_| "Слишком длинный пакет RFCOMM.")?;
+    // The packet lives until the synchronous write returns.
+    let rc = unsafe { ch.writeSync_length(bytes.as_mut_ptr().cast(), len) };
     if rc != 0 {
         return Err(format!("Ошибка отправки RFCOMM: {rc:#x}"));
     }
@@ -163,9 +187,7 @@ struct Reply<'a> {
 
 // Checksum and length are already verified by decode. Never acknowledge an ACK.
 fn reply(packet: &[u8], expected: Option<Expected>) -> Option<Reply<'_>> {
-    let &[kind, seq, _, _, _, _, ref payload @ ..] = packet else {
-        return None;
-    };
+    let (&[kind, seq, ..], payload) = packet.split_first_chunk::<6>()?;
     if kind == ACK {
         return None;
     }
@@ -196,24 +218,23 @@ fn receive(
         if !unsafe { ch.isOpen() } {
             return Err("Канал Sony закрылся.".into());
         }
-        let packets = std::mem::take(&mut receiver.ivars().lock().unwrap().packets);
-        let mut replies = packets.iter().filter_map(|p| reply(p, expected));
-        let (total, matched) = replies.try_fold((count, false), |(n, matched), response| {
-            let Reply {
-                kind, payload, ack, ..
-            } = response;
-            if let Some(seq) = ack {
+        let packets = std::mem::take(&mut receiver.buffer()?.packets);
+        let mut matched = false;
+        // Acknowledge the whole batch, even when the first reply matches.
+        for response in packets.iter().filter_map(|p| reply(p, expected)) {
+            if let Some(seq) = response.ack {
                 send(ch, frame(ACK, seq, &[]))?;
             }
+            count += 1;
+            matched |= response.matched;
             println!(
-                "  +{:6} мс  {kind:02x}  {:3} Б  {}",
+                "  +{:6} мс  {:02x}  {:3} Б  {}",
                 start.elapsed().as_millis(),
-                payload.len(),
-                describe(kind, payload)
+                response.kind,
+                response.payload.len(),
+                describe(response.kind, response.payload)
             );
-            Ok::<_, String>((n + 1, matched || response.matched))
-        })?;
-        count = total;
+        }
         if matched {
             return Ok(count);
         }
@@ -254,13 +275,7 @@ fn session(ch: &Channel, receiver: &Receiver, seconds: u64) -> Result<(), String
     println!("СТОП. Пакетов вне контрольных запросов (без ACK): {n}.");
     println!("Проверка заряда после теста");
     query(seq, CHARGE)?;
-    let buf = receiver.ivars().lock().unwrap();
-    if buf.invalid != 0 || buf.in_frame {
-        return Err(format!(
-            "Есть неполные или повреждённые данные (ошибок: {}).",
-            buf.invalid
-        ));
-    }
+    receiver.buffer()?.validate()?;
     println!("Канал ответил до и после теста.");
     Ok(())
 }

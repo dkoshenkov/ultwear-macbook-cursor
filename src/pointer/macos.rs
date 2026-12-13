@@ -82,7 +82,7 @@ impl Pointer {
         ]
         .into_iter()
         .any(|button| CGEventSource::button_state(source, button));
-        let input = Frame {
+        self.apply(Frame {
             now,
             count,
             resets,
@@ -90,18 +90,25 @@ impl Pointer {
             flags,
             buttons,
             tap,
-        };
+        })
+    }
+
+    fn apply(&mut self, input: Frame) -> Result<bool, String> {
         let (next, action) = self.state.step(input, self.bounds, self.range);
         let mut out = std::io::stdout();
+        if input.tap.is_some() && matches!(action, Action::Hold | Action::Move(_)) {
+            let _ = writeln!(
+                out,
+                "Sony · клик пропущен. Удерживайте курсор на цели без нажатых клавиш."
+            );
+        }
         match action {
             Action::Stop => return Ok(false),
-            Action::Recenter => {
-                if !self.state.centering {
-                    let _ = writeln!(
-                        out,
-                        "Повторная калибровка. Отпустите клавиши и посмотрите в центр."
-                    );
-                }
+            Action::Recenter if !self.state.centering => {
+                let _ = writeln!(
+                    out,
+                    "Повторная калибровка. Отпустите клавиши и посмотрите в центр."
+                );
             }
             Action::Click(point) => {
                 for event in click_events(point)? {
@@ -109,20 +116,13 @@ impl Pointer {
                 }
                 let _ = writeln!(out, "Sony · отправлен левый клик");
             }
-            Action::Hold | Action::Move(_) => {
-                if tap.is_some() {
-                    let _ = writeln!(
-                        out,
-                        "Sony · клик пропущен. Удерживайте курсор на цели без нажатых клавиш."
-                    );
-                }
-                if let Action::Move(point) = action {
-                    let rc = CGWarpMouseCursorPosition(point);
-                    if rc != CGError::Success {
-                        return Err(format!("macOS не переместила указатель ({:#x}).", rc.0));
-                    }
+            Action::Move(point) => {
+                let rc = CGWarpMouseCursorPosition(point);
+                if rc != CGError::Success {
+                    return Err(format!("macOS не переместила указатель ({:#x}).", rc.0));
                 }
             }
+            Action::Recenter | Action::Hold => {}
         }
         if !matches!(self.state.aim, Aim::Tracking { .. })
             && matches!(next.aim, Aim::Tracking { .. })

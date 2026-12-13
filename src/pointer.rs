@@ -14,7 +14,7 @@ const COMMAND: u64 = CGEventFlags::MaskCommand.bits();
 const DEAD_ZONE: f64 = 0.35;
 const GAP: Duration = Duration::from_millis(350);
 
-fn stopping(flags: u64) -> bool {
+const fn stopping(flags: u64) -> bool {
     flags & (CONTROL | OPTION) == (CONTROL | OPTION)
 }
 
@@ -30,11 +30,11 @@ fn direction(raw: [i16; 6]) -> [f64; 2] {
     if angle == 0.0 {
         return [0.0; 2];
     }
-    let s = angle.sin() / angle;
-    let c = (1.0 - angle.cos()) / angle.powi(2);
-    let fx = x * y * c - z * s;
-    let fy = 1.0 - (x * x + z * z) * c;
-    let fz = z * y * c + x * s;
+    let sin_scale = angle.sin() / angle;
+    let cos_scale = (1.0 - angle.cos()) / angle.powi(2);
+    let fx = x * y * cos_scale - z * sin_scale;
+    let fy = 1.0 - (x * x + z * z) * cos_scale;
+    let fz = z * y * cos_scale + x * sin_scale;
     [
         fx.atan2(fy).to_degrees(),
         fz.atan2(fx.hypot(fy)).to_degrees(),
@@ -52,6 +52,21 @@ fn target(center: [f64; 2], current: [f64; 2], range: [f64; 2]) -> [f64; 2] {
     ]
 }
 
+// Share the time constant between the axes to preserve diagonals.
+fn smooth(previous: [f64; 2], goal: [f64; 2], dt: Duration) -> [f64; 2] {
+    let distance = (goal[0] - previous[0]).hypot(goal[1] - previous[1]);
+    let tau = 0.055 + 0.125 / (1.0 + (distance / 0.11).powi(2));
+    let alpha = 1.0 - (-dt.as_secs_f64().min(0.05) / tau).exp();
+    std::array::from_fn(|i| previous[i] + (goal[i] - previous[i]) * alpha)
+}
+
+// Taper the dead band near the center and edges so each remains reachable.
+fn stabilize(previous: f64, current: f64) -> f64 {
+    let offset = current.abs();
+    let band = 0.009_f64.min(0.5 * offset.min(1.0 - offset));
+    previous.clamp(current - band, current + band)
+}
+
 fn screen_point(bounds: CGRect, pos: [f64; 2]) -> CGPoint {
     let coord = |start: f64, size: f64, p: f64| start + ((size - 1.0) * (p + 1.0) * 0.5).round();
     CGPoint::new(
@@ -67,7 +82,7 @@ enum Aim {
     Calibrating {
         mean: [f64; 2],
         since: Duration,
-        n: usize,
+        n: u32,
     },
     Tracking {
         center: [f64; 2],
@@ -77,26 +92,22 @@ enum Aim {
 }
 
 impl Aim {
+    const fn start_calibration(mean: [f64; 2], since: Duration) -> Self {
+        Self::Calibrating { mean, since, n: 1 }
+    }
+
     fn step(self, now: Duration, dt: Duration, angles: [f64; 2], range: [f64; 2]) -> Self {
         match self {
-            Self::Waiting => Self::Calibrating {
-                mean: angles,
-                since: now,
-                n: 1,
-            },
+            Self::Waiting => Self::start_calibration(angles, now),
             Self::Calibrating { mean, since, n } => {
                 // Average across the -180°/180° boundary without jumping to zero.
                 let delta = [wrap(angles[0] - mean[0]), angles[1] - mean[1]];
                 if delta[0].hypot(delta[1]) > 1.3 {
-                    return Self::Calibrating {
-                        mean: angles,
-                        since: now,
-                        n: 1,
-                    };
+                    return Self::start_calibration(angles, now);
                 }
                 let n = n + 1;
-                let mean = std::array::from_fn(|i| mean[i] + delta[i] / n as f64);
-                if n >= 12 && now - since >= Duration::from_millis(500) {
+                let mean = std::array::from_fn(|i| mean[i] + delta[i] / f64::from(n));
+                if n >= 12 && now.saturating_sub(since) >= Duration::from_millis(500) {
                     Self::Tracking {
                         center: mean,
                         filtered: [0.; 2],
@@ -111,18 +122,8 @@ impl Aim {
                 filtered,
                 held,
             } => {
-                let goal = target(center, angles, range);
-                // Both axes share one time constant to preserve diagonals.
-                let distance = (goal[0] - filtered[0]).hypot(goal[1] - filtered[1]);
-                let tau = 0.055 + 0.125 / (1.0 + (distance / 0.11).powi(2));
-                let alpha = 1. - (-dt.as_secs_f64().min(0.05) / tau).exp();
-                let filtered =
-                    std::array::from_fn(|i| filtered[i] + (goal[i] - filtered[i]) * alpha);
-                let held = std::array::from_fn(|i| {
-                    let p = filtered[i];
-                    let band = 0.009_f64.min(0.5 * p.abs().min(1.0 - p.abs()));
-                    held[i].clamp(p - band, p + band)
-                });
+                let filtered = smooth(filtered, target(center, angles, range), dt);
+                let held = std::array::from_fn(|i| stabilize(held[i], filtered[i]));
                 Self::Tracking {
                     center,
                     filtered,
@@ -183,89 +184,88 @@ impl State {
         let (_, since) = self.anchor?;
         (frame.flags & MODIFIERS == 0
             && !frame.buttons
-            && frame.now - since >= Duration::from_millis(220)
-            && frame.now - self.last? < Duration::from_millis(100)
+            && frame.now.checked_sub(since)? >= Duration::from_millis(220)
+            && frame.now.checked_sub(self.last?)? < Duration::from_millis(100)
             && (actual.x - point.x).hypot(actual.y - point.y) <= 2.0)
             .then_some(point)
     }
 
     fn step(self, frame: Frame, bounds: CGRect, range: [f64; 2]) -> (Self, Action) {
-        let Frame {
-            now,
-            count,
-            resets,
-            raw,
-            flags,
-            buttons,
-            ..
-        } = frame;
-        if stopping(flags) {
+        if stopping(frame.flags) {
             return (self, Action::Stop);
         }
-        let recenter = flags & (SHIFT | OPTION) == (SHIFT | OPTION);
-        let dt = now - self.last.unwrap_or(now);
-        if recenter || resets != self.resets || dt > GAP {
-            return (
-                Self {
-                    centering: recenter,
-                    resets,
-                    ready_after: now + Duration::from_millis(500),
-                    moves: self.moves,
-                    last_count: self.last_count,
-                    freeze_until: self.freeze_until,
-                    ..Self::default()
-                },
-                Action::Recenter,
-            );
+        let recenter = frame.flags & (SHIFT | OPTION) == (SHIFT | OPTION);
+        let dt = frame.now.saturating_sub(self.last.unwrap_or(frame.now));
+        if recenter || frame.resets != self.resets || dt > GAP {
+            let reset = Self {
+                centering: recenter,
+                resets: frame.resets,
+                ready_after: frame.now + Duration::from_millis(500),
+                moves: self.moves,
+                last_count: self.last_count,
+                freeze_until: self.freeze_until,
+                ..Self::default()
+            };
+            return (reset, Action::Recenter);
         }
 
-        // A tap targets the last displayed position, before this frame's motion.
+        // Click the last displayed point, but keep filtering even during the freeze.
         let click = self.click_target(frame);
-        let action = click.map_or(Action::Hold, Action::Click);
         let state = Self {
             centering: false,
-            anchor: self.anchor.filter(|_| !buttons),
-            last_point: self.last_point.filter(|_| !buttons),
-            freeze_until: click.map_or(self.freeze_until, |_| now + Duration::from_millis(250)),
+            anchor: self.anchor.filter(|_| !frame.buttons),
+            last_point: self.last_point.filter(|_| !frame.buttons),
+            freeze_until: click.map_or(self.freeze_until, |_| {
+                frame.now + Duration::from_millis(250)
+            }),
             ..self
         };
-        if now < state.ready_after || count == state.last_count {
-            return (state, action);
+        let (next, position) = state.follow(frame, dt, range);
+        match (click, position) {
+            (Some(point), _) => (next, Action::Click(point)),
+            (None, Some(pos)) if !frame.buttons && frame.now >= next.freeze_until => {
+                next.move_to(screen_point(bounds, pos), frame.now)
+            }
+            _ => (next, Action::Hold),
         }
-        let state = Self {
-            last_count: count,
-            ..state
-        };
-        let Some(raw) = raw else {
-            return (state, action);
-        };
-        let aim = state.aim.step(now, dt, direction(raw), range);
-        let state = Self {
-            aim,
-            last: Some(now),
-            ..state
-        };
-        let Aim::Tracking { held, .. } = aim else {
-            return (state, action);
-        };
-        if buttons || now < state.freeze_until {
-            return (state, action);
-        }
+    }
 
-        let point = screen_point(bounds, held);
-        let anchor = state
+    fn follow(self, frame: Frame, dt: Duration, range: [f64; 2]) -> (Self, Option<[f64; 2]>) {
+        if frame.now < self.ready_after || frame.count == self.last_count {
+            return (self, None);
+        }
+        let next = Self {
+            last_count: frame.count,
+            ..self
+        };
+        let Some(raw) = frame.raw else {
+            return (next, None);
+        };
+        let aim = self.aim.step(frame.now, dt, direction(raw), range);
+        let next = Self {
+            aim,
+            last: Some(frame.now),
+            ..next
+        };
+        let position = match aim {
+            Aim::Tracking { held, .. } => Some(held),
+            _ => None,
+        };
+        (next, position)
+    }
+
+    fn move_to(self, point: CGPoint, now: Duration) -> (Self, Action) {
+        let anchor = self
             .anchor
             .filter(|(a, _)| (a.x - point.x).hypot(a.y - point.y) <= 16.0)
             .unwrap_or((point, now));
-        (
-            Self {
-                anchor: Some(anchor),
-                last_point: Some(point),
-                moves: state.moves + 1,
-                ..state
-            },
-            Action::Move(point),
-        )
+        let next = Self {
+            anchor: Some(anchor),
+            last_point: Some(point),
+            moves: self.moves + 1,
+            ..self
+        };
+        (next, Action::Move(point))
     }
 }
 

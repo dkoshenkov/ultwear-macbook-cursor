@@ -2,6 +2,7 @@ use crate::pointer::Pointer;
 use objc2_core_foundation::{CFDictionary, CFNumber, CFRunLoop, CFString, kCFRunLoopDefaultMode};
 use objc2_io_kit::{IOHIDDevice, IOHIDManager, IOHIDReportType};
 use std::{
+    cell::Cell,
     ffi::c_void,
     io::Write,
     ptr::NonNull,
@@ -12,22 +13,22 @@ use std::{
 fn feature(device: &IOHIDDevice, id: u8) -> Result<Vec<u8>, String> {
     let mut bytes = vec![0u8; 64];
     bytes[0] = id;
-    let mut len = bytes.len() as isize;
+    let mut len = bytes.len().cast_signed();
     // Both pointers remain valid throughout the synchronous IOHID call.
     let rc = unsafe {
         device.report(
             IOHIDReportType::Feature,
             id.into(),
-            NonNull::from(&mut bytes[0]),
+            NonNull::from(bytes.as_mut_slice()).cast(),
             NonNull::from(&mut len),
         )
     };
-    if rc != 0 || !(1..=64).contains(&len) {
+    if rc != 0 || !(1..=bytes.len().cast_signed()).contains(&len) {
         return Err(format!(
             "Не удалось прочитать HID Feature {id} ({rc:#x}, длина {len})."
         ));
     }
-    bytes.truncate(len as usize);
+    bytes.truncate(len.cast_unsigned());
     Ok(bytes)
 }
 
@@ -50,13 +51,14 @@ pub fn run(seconds: u64, pointer: Option<Pointer>) -> Result<(), String> {
             devices.count()
         ));
     }
-    let mut raw = std::ptr::null();
+    let mut device_ptr = std::ptr::null();
     // IOHIDManagerCopyDevices returns a retained set of IOHIDDeviceRef.
     // The set with exactly one element is kept alive across the session.
     unsafe {
-        devices.values(&mut raw);
+        devices.values(&raw mut device_ptr);
     }
-    let device = unsafe { raw.cast::<IOHIDDevice>().as_ref() }.ok_or("Пустой указатель HID")?;
+    let device =
+        unsafe { device_ptr.cast::<IOHIDDevice>().as_ref() }.ok_or("Пустой указатель HID")?;
     let rc = device.open(0);
     if rc != 0 {
         return Err(format!(
@@ -75,6 +77,7 @@ pub fn install_stop() {
         libc::signal(libc::SIGTERM, interrupt as *const () as libc::sighandler_t);
     }
 }
+
 pub fn stopped() -> bool {
     STOP.load(Ordering::Relaxed)
 }
@@ -93,8 +96,8 @@ fn set_state(device: &IOHIDDevice, value: u8) -> Result<(), String> {
         device.set_report(
             IOHIDReportType::Feature,
             1,
-            NonNull::from(&mut report[0]),
-            2,
+            NonNull::from(&mut report).cast(),
+            report.len().cast_signed(),
         )
     };
     if rc != 0 {
@@ -129,6 +132,7 @@ fn decode(data: &[u8]) -> Option<([i16; 6], u8)> {
         input[12],
     ))
 }
+
 fn speeds(v: [i16; 6]) -> [f64; 3] {
     std::array::from_fn(|i| (f64::from(v[i + 3]) * 32.0 / 32767.0).to_degrees())
 }
@@ -188,7 +192,7 @@ impl Timing {
         } else {
             now
         };
-        let idle = now - last_change;
+        let idle = now.saturating_sub(last_change);
         if pointing && idle > Duration::from_secs(5) {
             return Err("Нет свежих данных трекера 5 секунд. Управление остановлено.");
         }
@@ -225,18 +229,18 @@ unsafe extern "C-unwind" fn input(
     data: NonNull<u8>,
     len: isize,
 ) {
-    // Only the main CFRunLoop dispatches this callback, while Samples is live.
-    let s = unsafe { &mut *ctx.cast::<Samples>() };
+    // The main run loop is the only reader and writer of this cell.
+    let reports = unsafe { &*ctx.cast::<Cell<Samples>>() };
     let report =
         if status == 0 && kind == IOHIDReportType::Input && id == 1 && (13..=14).contains(&len) {
-            decode(unsafe { std::slice::from_raw_parts(data.as_ptr(), len as usize) })
+            decode(unsafe { std::slice::from_raw_parts(data.as_ptr(), len.cast_unsigned()) })
         } else {
             None
         };
-    *s = s.record(report);
+    reports.update(|samples| samples.record(report));
 }
 
-fn inspect(device: &IOHIDDevice, seconds: u64, mut pointer: Option<Pointer>) -> Result<(), String> {
+fn inspect(device: &IOHIDDevice, seconds: u64, pointer: Option<Pointer>) -> Result<(), String> {
     let info = feature(device, 2)?;
     if info.len() != 40 || !info.starts_with(b"\x02#AndroidHeadTracker#1.0") {
         return Err("Неизвестный формат трекера. Режим не менялся.".into());
@@ -247,115 +251,33 @@ fn inspect(device: &IOHIDDevice, seconds: u64, mut pointer: Option<Pointer>) -> 
     };
     println!("Android Head Tracker 1.0 · исходный режим {original:#04x}.");
     install_stop();
-    let mut samples = Samples::default();
+    let reports = Cell::new(Samples::default());
     let mut buf = [0u8; 64];
+    let capacity = buf.len().cast_signed();
+    let buffer = NonNull::from(&mut buf).cast();
     let loop_ref = CFRunLoop::current().ok_or("Нет CFRunLoop.")?;
     let mode = unsafe { kCFRunLoopDefaultMode }.ok_or("Нет стандартного режима CFRunLoop.")?;
     // The buffer and context outlive the subscription. No dispatch queue is used.
     unsafe {
         device.register_input_report_callback(
-            NonNull::from(&mut buf[0]),
-            64,
+            buffer,
+            capacity,
             Some(input),
-            std::ptr::addr_of_mut!(samples).cast(),
+            std::ptr::from_ref(&reports).cast_mut().cast(),
         );
         device.schedule_with_run_loop(&loop_ref, mode);
     }
     let change = original & 3 != 3;
-    let result = (|| {
-        if change {
-            set_state(device, ACTIVE)?;
-        }
-        if let Some(p) = &pointer {
-            p.start();
-        } else {
-            let _ = writeln!(
-                std::io::stdout(),
-                "СТАРТ · {seconds} с · угловая скорость в °/с, вектор поворота в градусах."
-            );
-        }
-        let limit = if seconds == 0 {
-            Duration::MAX
-        } else {
-            Duration::from_secs(seconds)
-        };
-        let start = Instant::now();
-        let mut timing = Timing::default();
-        let mut silence: Option<Silence> = None;
-        let mut hotkey_stop = false;
-        while start.elapsed() < limit && !STOP.load(Ordering::Relaxed) {
-            CFRunLoop::run_in_mode(
-                Some(mode),
-                if pointer.is_some() { 0.008 } else { 0.025 },
-                false,
-            );
-            let elapsed = start.elapsed();
-            if elapsed >= limit || STOP.load(Ordering::Relaxed) {
-                break;
-            }
-            if let Some(player) = silence.as_mut().and_then(|s| s.player.as_mut())
-                && let Ok(Some(status)) = player.try_wait()
-            {
-                if !status.success() {
-                    return Err(format!("Ошибка воспроизведения тишины: {status}"));
-                }
-                silence = None;
-            }
-            let (next, actions) =
-                timing.tick(elapsed, samples, pointer.is_some(), silence.is_some())?;
-            timing = next;
-            if actions.start_silence {
-                let _ = writeln!(
-                    std::io::stdout(),
-                    "Нет новых показаний. Поддерживаю аудиопоток цифровой тишиной."
-                );
-                silence = Some(
-                    Silence::start((limit.as_secs() - elapsed.as_secs()).min(1800))
-                        .map_err(|err| format!("Ошибка запуска тишины: {err}"))?,
-                );
-            }
-            if let Some(p) = &mut pointer
-                && !p.update(elapsed, samples.count, samples.resets, samples.last)?
-            {
-                hotkey_stop = true;
-                break;
-            }
-            if let Some(v) = actions.print {
-                let angles: [f64; 3] = std::array::from_fn(|i| f64::from(v[i]) * 180. / 32767.);
-                let _ = writeln!(
-                    std::io::stdout(),
-                    "{:6.2} с  ω XYZ {:7.2?}  r XYZ {:7.2?}  #{}",
-                    elapsed.as_secs_f64(),
-                    speeds(v),
-                    angles,
-                    samples.count
-                );
-            }
-        }
-        let rate = samples.count as f64 / start.elapsed().as_secs_f64();
-        let _ = writeln!(
-            std::io::stdout(),
-            "Отчётов {} ({rate:.1} Гц), изменений {}, сбросов {}, ошибок {}. Пики |ω| XYZ {:.2?} °/с.",
-            samples.count,
-            samples.changes,
-            samples.resets,
-            samples.invalid,
-            samples.max
-        );
-        let stopped = hotkey_stop || STOP.load(Ordering::Relaxed);
-        if let Some(p) = pointer {
-            p.finish(stopped)?;
-        }
-        if stopped { Ok(()) } else { samples.validate() }
-    })();
+    // Keep cleanup on the common path, including a failed activation or session.
+    let activation = if change {
+        set_state(device, ACTIVE)
+    } else {
+        Ok(())
+    };
+    let result = activation.and_then(|()| run_session(mode, &reports, seconds, pointer));
     unsafe {
         device.unschedule_from_run_loop(&loop_ref, mode);
-        device.register_input_report_callback(
-            NonNull::from(&mut buf[0]),
-            64,
-            None,
-            std::ptr::null_mut(),
-        );
+        device.register_input_report_callback(buffer, capacity, None, std::ptr::null_mut());
     }
     if change {
         set_state(device, original)
@@ -363,6 +285,105 @@ fn inspect(device: &IOHIDDevice, seconds: u64, mut pointer: Option<Pointer>) -> 
         println!("Исходный режим {original:#04x} восстановлен и проверен.");
     }
     result
+}
+
+fn run_session(
+    mode: &CFString,
+    reports: &Cell<Samples>,
+    seconds: u64,
+    mut pointer: Option<Pointer>,
+) -> Result<(), String> {
+    if let Some(p) = &pointer {
+        p.start();
+    } else {
+        let _ = writeln!(
+            std::io::stdout(),
+            "СТАРТ · {seconds} с · угловая скорость в °/с, вектор поворота в градусах."
+        );
+    }
+
+    let limit = if seconds == 0 {
+        Duration::MAX
+    } else {
+        Duration::from_secs(seconds)
+    };
+    let pointing = pointer.is_some();
+    let poll_interval = if pointing { 0.008 } else { 0.025 };
+    let start = Instant::now();
+    let mut timing = Timing::default();
+    let mut silence: Option<Silence> = None;
+    let mut hotkey_stop = false;
+
+    while start.elapsed() < limit && !stopped() {
+        CFRunLoop::run_in_mode(Some(mode), poll_interval, false);
+        let elapsed = start.elapsed();
+        if elapsed >= limit || stopped() {
+            break;
+        }
+        if let Some(player) = &mut silence
+            && player.finished()?
+        {
+            silence = None;
+        }
+
+        let samples = reports.get();
+        let (next, actions) = timing.tick(elapsed, samples, pointing, silence.is_some())?;
+        timing = next;
+        if actions.start_silence {
+            let _ = writeln!(
+                std::io::stdout(),
+                "Нет новых показаний. Поддерживаю аудиопоток цифровой тишиной."
+            );
+            let remaining = limit.as_secs() - elapsed.as_secs();
+            silence = Some(
+                Silence::start(remaining).map_err(|err| format!("Ошибка запуска тишины: {err}"))?,
+            );
+        }
+        if let Some(p) = &mut pointer
+            && !p.update(elapsed, samples.count, samples.resets, samples.last)?
+        {
+            hotkey_stop = true;
+            break;
+        }
+        if let Some(raw) = actions.print {
+            print_sample(elapsed, samples.count, raw);
+        }
+    }
+
+    let samples = reports.get();
+    print_summary(start.elapsed(), samples);
+    let interrupted = hotkey_stop || stopped();
+    if let Some(p) = pointer {
+        p.finish(interrupted)?;
+    }
+    if interrupted {
+        Ok(())
+    } else {
+        samples.validate()
+    }
+}
+
+fn print_summary(elapsed: Duration, samples: Samples) {
+    let rate = samples.count as f64 / elapsed.as_secs_f64();
+    let _ = writeln!(
+        std::io::stdout(),
+        "Отчётов {} ({rate:.1} Гц), изменений {}, сбросов {}, ошибок {}. Пики |ω| XYZ {:.2?} °/с.",
+        samples.count,
+        samples.changes,
+        samples.resets,
+        samples.invalid,
+        samples.max
+    );
+}
+
+fn print_sample(elapsed: Duration, count: usize, raw: [i16; 6]) {
+    let angles: [f64; 3] = std::array::from_fn(|i| f64::from(raw[i]) * 180. / 32767.);
+    let _ = writeln!(
+        std::io::stdout(),
+        "{:6.2} с  ω XYZ {:7.2?}  r XYZ {angles:7.2?}  #{count}",
+        elapsed.as_secs_f64(),
+        speeds(raw)
+    );
 }
 
 // Some ULT WEAR sessions only publish motion while the stereo link is active.
@@ -373,15 +394,19 @@ struct Silence {
 }
 impl Silence {
     fn start(seconds: u64) -> std::io::Result<Self> {
+        const SAMPLE_RATE: u32 = 44_100;
+        const BYTE_RATE: u32 = SAMPLE_RATE * 4; // two 16-bit channels
+
         let path = std::env::temp_dir().join(format!("ult-probe-{}.wav", std::process::id()));
         let mut file = std::fs::File::create_new(&path)?;
         let mut guard = Self { path, player: None };
-        let size = 44100 * 4 * (seconds as u32 + 1);
+        let seconds = u32::try_from(seconds).unwrap_or(u32::MAX).min(1800);
+        let size = BYTE_RATE * (seconds + 1);
         file.write_all(b"RIFF")?;
         file.write_all(&(36 + size).to_le_bytes())?;
         file.write_all(b"WAVEfmt \x10\0\0\0\x01\0\x02\0")?;
-        file.write_all(&44100u32.to_le_bytes())?;
-        file.write_all(&176400u32.to_le_bytes())?;
+        file.write_all(&SAMPLE_RATE.to_le_bytes())?;
+        file.write_all(&BYTE_RATE.to_le_bytes())?;
         file.write_all(b"\x04\0\x10\0data")?;
         file.write_all(&size.to_le_bytes())?;
         file.set_len(44 + u64::from(size))?;
@@ -393,7 +418,22 @@ impl Silence {
         );
         Ok(guard)
     }
+
+    fn finished(&mut self) -> Result<bool, String> {
+        let Some(player) = &mut self.player else {
+            return Ok(true);
+        };
+        match player.try_wait() {
+            Ok(None) => Ok(false),
+            Ok(Some(status)) if status.success() => Ok(true),
+            Ok(Some(status)) => Err(format!("Ошибка воспроизведения тишины: {status}")),
+            Err(err) => Err(format!(
+                "Не удалось проверить воспроизведение тишины: {err}"
+            )),
+        }
+    }
 }
+
 impl Drop for Silence {
     fn drop(&mut self) {
         if let Some(player) = self.player.as_mut() {

@@ -44,6 +44,18 @@ fn occurred(line: &str) -> Option<SystemTime> {
         .map(SystemTime::from)
 }
 
+fn valid_address(address: &str) -> bool {
+    address.len() == 17
+        && address
+            .split(':')
+            .all(|part| part.len() == 2 && part.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+fn parse_event(line: &str, address: &str) -> Option<(SystemTime, &'static str)> {
+    let cmd = command(line, address)?;
+    Some((occurred(line)?, cmd))
+}
+
 pub struct Taps {
     log: Child,
     events: Receiver<(SystemTime, &'static str)>,
@@ -68,19 +80,14 @@ fn filter_tap(
 
 impl Taps {
     pub fn open(address: String, clicks: bool) -> Result<Self, String> {
-        if address.len() != 17
-            || address.split(':').count() != 6
-            || !address
-                .split(':')
-                .all(|s| s.len() == 2 && u8::from_str_radix(s, 16).is_ok())
-        {
+        if !valid_address(&address) {
             return Err("Не удалось проверить адрес ULT WEAR.".into());
         }
         if clicks && !CGPreflightPostEventAccess() {
             CGRequestPostEventAccess();
             return Err("Для --tap разрешите приложению терминала управлять Mac в разделе «Конфиденциальность и безопасность» → «Управление устройством и доступ к данным» (в других версиях macOS — «Универсальный доступ»), затем запустите заново. Без --tap разрешение для кликов не нужно.".into());
         }
-        let mut log = Command::new("/usr/bin/log")
+        let log = Command::new("/usr/bin/log")
             .args([
                 "stream",
                 "--style",
@@ -93,22 +100,24 @@ impl Taps {
             .stdout(Stdio::piped())
             .spawn()
             .map_err(|e| format!("Не удалось открыть журнал AVRCP: {e}"))?;
-        let output = log.stdout.take().unwrap();
         let (tx, events) = mpsc::sync_channel(1);
-        thread::spawn(move || {
-            for line in BufReader::new(output).lines().map_while(Result::ok) {
-                if let Some(cmd) = command(&line, &address)
-                    && let Some(time) = occurred(&line)
-                {
-                    let _ = tx.try_send((time, cmd));
-                }
-            }
-        });
-        Ok(Self {
+        let mut taps = Self {
             log,
             events,
             last: None,
-        })
+        };
+        let output = taps
+            .log
+            .stdout
+            .take()
+            .ok_or("Нет доступа к потоку журнала AVRCP.")?;
+        thread::spawn(move || {
+            let lines = BufReader::new(output).lines().map_while(Result::ok);
+            for event in lines.filter_map(|line| parse_event(&line, &address)) {
+                let _ = tx.try_send(event);
+            }
+        });
+        Ok(taps)
     }
 
     pub fn poll(&mut self) -> Result<Option<&'static str>, String> {

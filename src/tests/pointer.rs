@@ -146,6 +146,22 @@ fn clicks_require_steady_aim_fresh_data_and_no_modifiers() {
 }
 
 #[test]
+fn tap_before_the_last_report_is_ignored() {
+    let point = CGPoint::new(50., 70.);
+    let state = State {
+        anchor: Some((point, Duration::ZERO)),
+        last_point: Some(point),
+        last: Some(Duration::from_millis(250)),
+        ..State::default()
+    };
+    let tap = Frame {
+        tap: Some(point),
+        ..sample(240)
+    };
+    assert_eq!(state.step(tap, bounds(), RANGE).1, Action::Hold);
+}
+
+#[test]
 fn replay_calibration_tap_freeze_and_stop_without_macos() {
     let state = (0..=110).fold(State::initial(), |s, i| {
         s.step(sample(i * 20), bounds(), RANGE).0

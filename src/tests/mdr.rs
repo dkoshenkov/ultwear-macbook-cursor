@@ -28,6 +28,20 @@ fn wire_format_and_fragmentation() {
 }
 
 #[test]
+fn incomplete_frame_can_resume_but_corruption_is_remembered() {
+    let packet = frame(MDR, 0, &[0, 0]);
+    let (start, end) = packet.split_at(5);
+    let partial = Buffer::default().feed(start);
+    assert!(partial.validate().is_err());
+    let complete = partial.feed(end);
+    assert!(complete.validate().is_ok());
+    let interrupted = complete.feed(start).feed(&packet);
+    assert_eq!(interrupted.packets.len(), 2);
+    assert_eq!(interrupted.invalid, 1);
+    assert!(interrupted.validate().is_err());
+}
+
+#[test]
 fn only_a_matching_response_ends_a_query() {
     let expected = Some((MDR, [0x23, 0]));
     let packet = |kind, payload: &[u8]| {

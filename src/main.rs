@@ -10,7 +10,10 @@ use objc2_io_bluetooth::{
     IOBluetoothDevice as Device, IOBluetoothSDPDataElement as Element,
     IOBluetoothSDPServiceRecord as Record,
 };
-use std::process::{Command, ExitCode};
+use std::{
+    fmt::Write,
+    process::{Command, ExitCode},
+};
 
 fn headset() -> Result<Retained<Device>, String> {
     // IOBluetooth returns an untyped NSArray. Downcast before any device calls.
@@ -61,22 +64,22 @@ fn hid() {
 
 fn descriptor(record: &Record) -> Option<Vec<u8>> {
     // SDP HIDDescriptorList: [[0x22, binary text string]]. macOS exposes it as Latin-1.
-    unsafe {
-        let list = record.getAttributeDataElement(0x0206)?.getArrayValue()?;
-        for entry in list.to_vec() {
-            let fields = entry.downcast::<Element>().ok()?.getArrayValue()?.to_vec();
-            if let [kind, data] = fields.as_slice() {
-                let code = kind.downcast_ref::<Element>()?.getNumberValue()?;
-                if code.unsignedIntValue() == 0x22 {
-                    let s = data.downcast_ref::<Element>()?.getStringValue()?;
-                    return s
-                        .to_string()
-                        .chars()
-                        .map(|ch| u8::try_from(ch).ok())
-                        .collect();
-                }
-            }
+    let list = unsafe { record.getAttributeDataElement(0x0206)?.getArrayValue()? };
+    for entry in list.to_vec() {
+        let fields = unsafe { entry.downcast::<Element>().ok()?.getArrayValue()?.to_vec() };
+        let [kind, data] = fields.as_slice() else {
+            continue;
+        };
+        let code = unsafe { kind.downcast_ref::<Element>()?.getNumberValue()? };
+        if code.unsignedIntValue() != 0x22 {
+            continue;
         }
+        let text = unsafe { data.downcast_ref::<Element>()?.getStringValue()? };
+        return text
+            .to_string()
+            .chars()
+            .map(|ch| u8::try_from(ch).ok())
+            .collect();
     }
     None
 }
@@ -95,9 +98,12 @@ fn mdr_channel(id: &str, port: Option<u8>) -> Option<u8> {
 // Read one cached SDP record. Return only a valid Sony MDR port.
 fn inspect_service(record: &Record) -> Option<u8> {
     let uuid = unsafe { record.getAttributeDataElement(1)?.getUUIDValue()? };
-    let id: String = uuid.to_vec().iter().map(|b| format!("{b:02x}")).collect();
+    let mut id = String::new();
+    for byte in uuid.to_vec() {
+        write!(id, "{byte:02x}").ok()?;
+    }
     let mut channel = 0;
-    let port = (unsafe { record.getRFCOMMChannelID(&mut channel) } == 0).then_some(channel);
+    let port = (unsafe { record.getRFCOMMChannelID(&raw mut channel) } == 0).then_some(channel);
     let name = unsafe { record.getServiceName() }
         .map(|s| s.to_string())
         .unwrap_or_default();
@@ -122,11 +128,25 @@ fn inspect_service(record: &Record) -> Option<u8> {
 fn services(device: &Device) -> Result<Option<u8>, String> {
     let records = unsafe { device.services() }.ok_or("В кэше macOS нет записей SDP.")?;
     println!("Bluetooth Classic, записей SDP: {}", records.len());
-    Ok(records
-        .to_vec()
-        .into_iter()
-        .filter_map(|obj| obj.downcast::<Record>().ok())
-        .fold(None, |last, record| inspect_service(&record).or(last)))
+    let mut channel = None;
+    // Print every service, even after finding the Sony channel.
+    for obj in records.to_vec() {
+        if let Ok(record) = obj.downcast::<Record>() {
+            channel = inspect_service(&record).or(channel);
+        }
+    }
+    Ok(channel)
+}
+
+fn diagnose(device: &Device, seconds: Option<u64>) -> Result<(), String> {
+    println!("ULT WEAR подключены.");
+    hid();
+    let channel = services(device)?;
+    let Some(seconds) = seconds else {
+        return Ok(());
+    };
+    let channel = channel.ok_or("Служба Sony MDR v2 не найдена в SDP.")?;
+    mdr::listen(device, channel, seconds)
 }
 
 fn run(mode: Option<Mode>) -> Result<(), String> {
@@ -148,19 +168,8 @@ fn run(mode: Option<Mode>) -> Result<(), String> {
             println!("ULT WEAR подключены.");
             gyro::run(seconds, None)
         }
-        Some(Mode::Listen { .. }) | None => {
-            println!("ULT WEAR подключены.");
-            hid();
-            let channel = services(&device)?;
-            if let Some(Mode::Listen { seconds }) = mode {
-                mdr::listen(
-                    &device,
-                    channel.ok_or("Служба Sony MDR v2 не найдена в SDP.")?,
-                    seconds,
-                )?;
-            }
-            Ok(())
-        }
+        Some(Mode::Listen { seconds }) => diagnose(&device, Some(seconds)),
+        None => diagnose(&device, None),
     }
 }
 
