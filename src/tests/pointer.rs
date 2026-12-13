@@ -285,3 +285,6 @@ fn replay_calibration_tap_freeze_and_stop_without_macos() {
     assert_eq!(run(Frame { tap: None, ..tap }).1, Action::Move(point));
     assert_eq!(run(tap), (next, action));
 }
+
+#[path = "experiments.rs"]
+mod experiments;
