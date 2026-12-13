@@ -52,6 +52,9 @@ fn report_keeps_only_processed_frames_and_never_overwrites() {
     assert!(html.contains(&format!(",1709,556,{},556],", point.x)));
     assert!(html.contains("Истёк таймер 3 с."));
     assert!(html.contains("duration:3000"));
+    for chart in ["angleX", "angleY", "posX", "posY"] {
+        assert!(html.contains(&format!(r#"<canvas id="{chart}""#)));
+    }
 }
 
 #[test]

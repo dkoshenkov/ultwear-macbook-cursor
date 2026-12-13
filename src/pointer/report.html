@@ -2,22 +2,22 @@
 :root{color-scheme:light;--ink:#172832;--dim:#516570;--grid:#dae2e5;--paper:#fff;--bg:#f4f7f7;--angle:#087c6e;--aim:#b95c1d;--pos:#365bc4;--soft:#e6f4f0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-main{width:min(1140px,94%);margin:30px auto 44px}
-header,.row,.keys,.transport,.axes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+main{width:min(1280px,95%);margin:20px auto 36px}
+header,.row,.keys,.transport,.axis{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header,.row{justify-content:space-between}
-header{margin-bottom:20px}
+header{margin-bottom:6px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;font-weight:650}
 h2{font-size:16px;letter-spacing:-.015em}
 .brand{font-size:12px;letter-spacing:.14em;color:var(--angle);font-weight:700}
 .muted,footer,.small{color:var(--dim);font-size:13px}
 #reason{max-width:510px;overflow-wrap:anywhere;padding:10px 14px;border-left:3px solid var(--angle);background:var(--soft);border-radius:0 9px 9px 0}
-#summary{padding:10px 0 17px;color:var(--dim)}
+#summary{padding:4px 0 14px;color:var(--dim);font-size:14px}
 .panel{border:1px solid var(--grid);border-radius:18px;background:var(--paper);overflow:hidden}
-.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr)}
-.plots,aside,.transport{padding:20px 24px}
+.grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(316px,1fr)}
+.plots,aside,.transport{padding:18px 20px}
 aside{border-left:1px solid var(--grid)}
-.transport{border-bottom:1px solid var(--grid);padding-block:14px}
+.transport{border-bottom:1px solid var(--grid);padding-block:10px}
 button,input{font:inherit;accent-color:var(--pos)}
 button{cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--grid);padding:7px 13px;border-radius:9px;font-weight:550}
 button:hover{border-color:var(--dim)}
@@ -30,27 +30,37 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pos);outline-of
 .keys span{display:inline-flex;align-items:center;gap:6px}
 .keys span:before{content:"";width:20px;border-top:3px solid var(--pos)}
 .keys .aim:before{border-top:2px dashed var(--aim)}
-.axes{gap:5px}
-.plots .row{margin-bottom:13px}
-.graph{position:relative;margin:7px 0 8px;cursor:crosshair;touch-action:pan-y}
-.graph canvas{display:block;width:100%;height:164px}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;align-content:start}
+.plots .row{grid-column:1/-1}
+.axis{gap:9px;flex-wrap:nowrap}
+.axis b{font-size:20px;text-align:center;width:36px;border-radius:9px;padding:4px 0;color:var(--angle);background:var(--soft)}
+.axis>div{flex-shrink:0}
+.axis .limit{margin-left:auto;text-align:right}
+.graph{position:relative;cursor:crosshair;touch-action:pan-y}
+.graph canvas{display:block;width:100%;height:clamp(125px,20vh,184px)}
 .line{position:absolute;width:1px;top:8px;bottom:25px;background:var(--dim);pointer-events:none}
-#screen{width:100%;display:block;border-radius:10px;margin:12px 0 18px;background:var(--bg);border:1px solid var(--grid)}
-dl{margin:0 0 15px}
+#screen{width:100%;display:block;border-radius:10px;margin:10px 0 12px;background:var(--bg);border:1px solid var(--grid)}
+dl{margin:0 0 12px}
 dl div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--grid)}
 dt{color:var(--dim);font-size:13px}dd{margin:0;font-weight:600;white-space:nowrap}
 #decision{font-size:17px;font-weight:650;letter-spacing:-.02em}
-#detail{color:var(--dim);margin-top:5px;font-size:14px}
+#detail{color:var(--dim);margin-top:5px;font-size:14px;white-space:pre-line}
 footer{padding:15px 3px 0;max-width:1000px}
 [hidden]{display:none!important}
-@media(max-width:850px){.grid{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--grid)}#screen{max-width:420px}.plots,aside,.transport{padding:15px}.transport{gap:7px}.graph canvas{height:148px}main{margin-top:15px}}
-@media(max-width:580px){#seek{order:6;flex-basis:100%}#time{margin-left:auto}button{padding:8px 11px}header{margin-bottom:6px}.small{font-size:12px}}
+@media(max-height:760px){main{margin-top:10px}h1{font-size:27px}.transport{padding-block:7px}.plots,aside{padding-block:12px}#screen{max-width:295px;margin-inline:auto}dl div{padding:6px 0}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--grid)}#screen{max-width:390px}.plots,aside,.transport{padding:14px}.transport{gap:7px}.graph canvas{height:144px}}
+@media(max-width:580px){
+  #seek{order:6;flex-basis:100%}#time{margin-left:auto}button{padding:7px 10px}
+  main{margin-top:10px}.small,#summary,.keys{font-size:12px}.plots{gap:9px;padding:12px 8px}
+  .axis{flex-wrap:wrap;gap:4px}.axis b{width:26px;font-size:16px}.axis .limit{margin:0;flex-basis:100%;text-align:left}
+  h2{font-size:14px}.graph canvas{height:120px}.plots .row{gap:6px}.keys{gap:8px}
+}
+@media(max-width:580px) and (max-height:700px){.graph canvas{height:100px}#reason{padding:5px 8px}#summary{padding-bottom:8px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#ecf0f3;--dim:#b3c2ca;--grid:#34454e;--paper:#172228;--bg:#10191e;--angle:#63d5b9;--aim:#ffa461;--pos:#95afff;--soft:#1d3735}}
 .streaming .transport button,.streaming #seek,.transport #watch{display:none}
 .streaming #watch{display:flex;align-items:center;gap:8px;flex:1}
 .streaming #watch::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--angle)}
 .streaming .graph{cursor:default;touch-action:auto}
-.streaming #summary{min-height:50px}
 </style>
 <body><main>
 <header>
@@ -69,17 +79,16 @@ footer{padding:15px 3px 0;max-width:1000px}
   </div>
   <div class="grid">
     <div class="plots">
-      <div class="row"><div class="axes" aria-label="Ось движения">
-        <button id="x" aria-pressed="true">Поворот · X</button>
-        <button id="y" aria-pressed="false">Наклон · Y</button>
-      </div><span class="small" id="sign"></span></div>
-      <div class="row"><h2>Отклонение от центра, °</h2><span class="small" id="range"></span></div>
-      <div class="graph"><canvas id="angle" role="img" aria-label="Угол относительно центра в градусах по времени"></canvas><div class="line"></div></div>
-      <div class="row"><h2>Координата, точки экрана</h2>
+      <div class="axis"><b>X</b><div><h2>Поворот</h2><span class="small">− влево / + вправо</span></div><span class="small limit" id="rangeX"></span></div>
+      <div class="axis"><b>Y</b><div><h2>Наклон</h2><span class="small">− вверх / + вниз</span></div><span class="small limit" id="rangeY"></span></div>
+      <div class="graph"><canvas id="angleX" role="img" aria-label="Поворот X относительно центра в градусах"></canvas><div class="line"></div></div>
+      <div class="graph"><canvas id="angleY" role="img" aria-label="Наклон Y относительно центра в градусах"></canvas><div class="line"></div></div>
+      <div class="row"><h2>Координаты, точки</h2>
         <div class="keys"><span class="aim">Цель</span><span>Курсор</span></div>
       </div>
-      <div class="graph"><canvas id="pos" role="img" aria-label="Цель до сглаживания и заданная координата курсора по времени"></canvas><div class="line"></div></div>
-      <div class="row"><span class="small">Время от начала сеанса, с</span>
+      <div class="graph"><canvas id="posX" role="img" aria-label="Цель и курсор по оси X в точках экрана"></canvas><div class="line"></div></div>
+      <div class="graph"><canvas id="posY" role="img" aria-label="Цель и курсор по оси Y в точках экрана"></canvas><div class="line"></div></div>
+      <div class="row"><span class="small">Время, с</span><span class="small" id="dead"></span>
         <button id="zoom" type="button" aria-pressed="false">Окно 3 с</button></div>
     </div>
     <aside>
@@ -100,7 +109,7 @@ footer{padding:15px 3px 0;max-width:1000px}
 'use strict';
 const el = id => document.getElementById(id);
 const fmt = (n,k=2) => n.toFixed(k).replace('.',',');
-const goal = [6,7], pos = [8,9];
+const axes = ['X','Y'], goal = [6,7], pos = [8,9];
 const time = ms => fmt(ms/1000)+' с';
 const events = {
   wait:'Ожидание данных и начала калибровки', calibrate:'Определение центра',
@@ -176,13 +185,15 @@ function follow(){
 function init(){
   el('viewer').hidden=false;
   el('display').textContent='Экран '+meta.size.join(' × ');
+  el('dead').textContent='Мёртвая зона ±'+fmt(meta.dead)+'°';
+  axes.forEach((name,i)=>el('range'+name).textContent='До края ±'+meta.range[i]+'°');
   const [width,height]=meta.size, [ox,oy]=meta.origin;
   let streaming=!!meta.live;
   let last=samples.length-1,duration=Math.max(1,meta.duration,samples[last][0]);
   const seek=el('seek'), screen=el('screen');
   screen.style.aspectRatio=width+'/'+height;
   seek.max=last;
-  let index=0, axis=0, animation=0, best=-1;
+  let index=0, animation=0, best=-1;
   const fullSpan=()=>meta.live ? 10000 : duration;
   let from=0, spanMs=fullSpan();
   function focus(){
@@ -199,12 +210,12 @@ function init(){
   for(let i=0;!streaming && i<=last;i++){
     const r=samples[i];
     if(r[2]!=='move') continue;
-    const dx=Math.abs(r[6]-r[8]),dy=Math.abs(r[7]-r[9]);
-    if(Math.max(dx,dy)>best){best=Math.max(dx,dy);index=i;axis=+(dy>dx)}
+    const gap=Math.max(Math.abs(r[6]-r[8]),Math.abs(r[7]-r[9]));
+    if(gap>best){best=gap;index=i}
   }
   const css = name => getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim();
   const colors = {};
-  const left=44, right=16;
+  const left=40, right=10;
   function canvas(node){
     const w=node.clientWidth,h=node.clientHeight,d=Math.min(3,devicePixelRatio||1);
     node.width=Math.round(w*d); node.height=Math.round(h*d);
@@ -214,9 +225,12 @@ function init(){
   function line(c,x,y,u,v,color,weight=1){
     c.strokeStyle=color;c.lineWidth=weight;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
   }
-  function graph(name){
+  function graphs(){
+    axes.forEach((_,axis)=>{graph('angle',axis);graph('pos',axis)});
+  }
+  function graph(name,axis){
     const angular=name==='angle';
-    const {ctx:c,w,h}=canvas(el(name));
+    const {ctx:c,w,h}=canvas(el(name+axes[axis]));
     const a=meta.origin[axis], b=a+meta.size[axis]-1;
     const middle=(a+b)/2;
     let limit=meta.range[axis];
@@ -225,14 +239,15 @@ function init(){
     const lo=angular?-limit:a,hi=angular?limit:b;
     const end=h-25,span=w-left-right;
     const x=t=>left+span*(t-from)/spanMs;
-    const y=v=>end-(v-lo)/(hi-lo)*(end-10);
+    // Screen Y increases downwards, as on the cursor map.
+    const y=v=>10+(axis===1?v-lo:hi-v)/(hi-lo)*(end-10);
     c.font='12px -apple-system,system-ui,sans-serif'; c.fillStyle=colors.dim;
     c.textAlign='right';c.textBaseline='middle';
     for(const n of [lo,angular?0:middle,hi]){
       line(c,left,y(n),w-right,y(n),colors.grid);
-      c.fillText(String(Math.round(n)),left-7,y(n));
+      c.fillText(Math.round(n)+(angular?'°':''),left-6,y(n));
     }
-    const ticks=Math.max(2,Math.min(8,Math.floor(span/74)));
+    const ticks=Math.max(1,Math.min(8,Math.floor(span/74)));
     c.textBaseline='bottom';
     for(let i=0;i<=ticks;i++){
       const t=from+spanMs*i/ticks;
@@ -281,23 +296,26 @@ function init(){
     }
   }
   function describe(r){
-    const off=r[4+axis],g=r[goal[axis]],p=r[pos[axis]];
     const tag=r[3]?' Тап пропущен.':'';
     if(r[2]!=='move') return [events[r[2]],(r[2]==='calibrate'?'Центр определяется по серии устойчивых показаний.':'Курсор не перемещается.')+tag];
-    const prev=samples[index-1]?.[pos[axis]],d=prev==null?null:p-prev;
-    const heading=d===null?'Центр установлен':d===0?'Координата не изменилась':(axis?d>0?'Вниз':'Вверх':d>0?'Вправо':'Влево')+' на '+Math.abs(d)+' точ.';
-    let why=Math.abs(off)<=meta.dead?'В мёртвой зоне цель остаётся в центре.':
-      Math.abs(off)>=meta.range[axis]?'Достигнут предел угла. Цель на краю экрана.':
-      'Угол '+fmt(off)+'° задаёт цель '+g+' точ.';
-    if(d===null) why='Первая команда после калибровки задаёт исходное положение.';
-    else if(p!==g) why+=' После сглаживания и стабилизации до цели '+Math.abs(g-p)+' точ.';
-    else why+=' Координата совпала с целью.';
-    return [heading,why+tag];
+    const prev=samples[index-1];
+    if(prev?.[8]==null) return ['Центр установлен','Первая команда после калибровки задаёт исходное положение.'+tag];
+    const dx=r[8]-prev[8],dy=r[9]-prev[9];
+    const moves=[];
+    if(dx) moves.push((dx>0?'Вправо':'Влево')+' на '+Math.abs(dx)+' точ.');
+    if(dy) moves.push((dy>0?'Вниз':'Вверх')+' на '+Math.abs(dy)+' точ.');
+    const heading=moves.join(' · ')||'Курсор на месте';
+    const detail=axes.map((name,i)=>{
+      const angle=r[4+i],target=r[goal[i]],gap=Math.abs(target-r[pos[i]]);
+      const why=Math.abs(angle)<=meta.dead?'Мёртвая зона':Math.abs(angle)>=meta.range[i]?'Край экрана':fmt(angle)+'° → '+target;
+      return name+' · '+why+(gap?' · до цели '+gap+' точ.':' · на цели');
+    });
+    return [heading,detail.join('\n')+tag];
   }
   function select(i){
     index=Math.max(0,Math.min(last,i));seek.value=index;
     const r=samples[index],clock=time(r[0]);
-    if(r[0]<from||r[0]>from+spanMs){focus();graph('angle');graph('pos')}
+    if(r[0]<from||r[0]>from+spanMs){focus();graphs()}
     el('time').textContent=clock;seek.setAttribute('aria-valuetext',clock+' · HID '+r[1]);
     el('packet').textContent='HID № '+r[1];
     el('angles').textContent=r[4]===null?'—':fmt(r[4])+'° / '+fmt(r[5])+'°';
@@ -312,10 +330,7 @@ function init(){
   }
   function draw(){
     for(const key of ['grid','angle','pos','aim','dim'])colors[key]=css(key);
-    el('x').setAttribute('aria-pressed',axis===0);el('y').setAttribute('aria-pressed',axis===1);
-    el('sign').textContent=axis?'− вверх   /   + вниз':'− влево   /   + вправо';
-    el('range').textContent='До края ±'+meta.range[axis]+'° · Мёртвая зона ±'+fmt(meta.dead)+'°';
-    graph('angle');graph('pos');select(index);
+    graphs();select(index);
   }
   function pause(){cancelAnimationFrame(animation);animation=0;el('play').textContent='Смотреть'}
   function jump(i){pause();select(i)}
@@ -334,7 +349,6 @@ function init(){
   };
   seek.oninput=()=>jump(Number(seek.value));
   el('back').onclick=()=>jump(index-1);el('forward').onclick=()=>jump(index+1);
-  el('x').onclick=()=>{axis=0;draw()};el('y').onclick=()=>{axis=1;draw()};
   for(const plot of document.querySelectorAll('.graph')){
     function point(e){
       const box=plot.getBoundingClientRect();
