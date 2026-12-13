@@ -167,3 +167,6 @@ mod fine_aim;
 
 #[path = "angular_rate.rs"]
 mod angular_rate;
+
+#[path = "complementary.rs"]
+mod complementary;
