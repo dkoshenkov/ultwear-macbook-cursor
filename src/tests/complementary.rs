@@ -320,3 +320,6 @@ fn vertical_sway_can_move_one_point_past_the_target_radius() {
     }
     assert_eq!(misses, (6188..6800).step_by(17).collect::<Vec<_>>());
 }
+
+#[path = "weighted.rs"]
+mod weighted;
