@@ -85,38 +85,60 @@ fn lowering_the_quiet_threshold_allows_a_small_adjustment() {
     assert_eq!(moved_after(ADAPTIVE), Some(408));
 }
 
-// Six positions × three amplitudes × five frequencies. The target stays still.
-// Count stationary trials and sum absolute X travel, including the first noisy step.
-fn sine_sweep<S: Default>(step: impl Fn(S, [f64; 2], Duration) -> (S, [f64; 2])) -> (usize, u32) {
+// Return stationary trials, total travel, trials reaching half a small step,
+// and median response time (ms) among those trials. No hardware is involved.
+fn sine_sweep<S: Default>(
+    step: impl Fn(S, [f64; 2], Duration) -> (S, [f64; 2]),
+) -> (usize, u32, usize, f64) {
     const HZ: f64 = 57.2;
-    const N: i32 = 114;
-    let ms = |i| (f64::from(i) * 1000.0 / HZ).round() as u64;
+    const N: usize = 114;
+    let ms = |i: usize| (i as f64 * 1000.0 / HZ).round() as u64;
+    let x = |p| screen_point(bounds(), p).x as i32;
+    let goal = |yaw| target([0.; 2], [yaw, 0.], RANGE);
     let mut stationary = 0;
     let mut total = 0;
+    let mut delays = Vec::new();
     for yaw in [1., 3., 6., 9., 12., 17.] {
         for amplitude in [0.14, 0.20, 0.28] {
             for hz in [4., 6., 8., 10., 12.] {
-                let mut state = S::default();
-                let mut previous = 0_i32;
-                let mut travel = 0;
-                for i in 1..2 * N {
-                    let phase = std::f64::consts::TAU * hz * f64::from((i - N).max(0)) / HZ;
-                    let goal = target([0.; 2], [yaw + amplitude * phase.sin(), 0.], RANGE);
-                    let dt = Duration::from_millis(ms(i) - ms(i - 1));
-                    let (next, held) = step(state, goal, dt);
-                    state = next;
-                    let x = screen_point(bounds(), held).x as i32;
-                    if i >= N {
-                        travel += x.abs_diff(previous);
+                // Three intervals: settle, add a tone, then optionally add a step.
+                let play = |adjustment| {
+                    let mut state = S::default();
+                    let mut positions = [0; 3 * N];
+                    for (i, p) in positions.iter_mut().enumerate().skip(1) {
+                        let phase = std::f64::consts::TAU * hz * i.saturating_sub(N) as f64 / HZ;
+                        let offset = if i >= 2 * N { adjustment } else { 0. };
+                        let input = goal(yaw + amplitude * phase.sin() + offset);
+                        let dt = Duration::from_millis(ms(i) - ms(i - 1));
+                        let (next, held) = step(state, input, dt);
+                        state = next;
+                        *p = x(held);
                     }
-                    previous = x;
-                }
+                    positions
+                };
+                let fixed = play(0.);
+                let travel: u32 = fixed[N - 1..2 * N]
+                    .windows(2)
+                    .map(|p| p[0].abs_diff(p[1]))
+                    .sum();
                 stationary += usize::from(travel == 0);
                 total += travel;
+
+                // Compare paired runs so the tone alone cannot register as a response.
+                let shifted = play(0.1);
+                let distance = x(goal(yaw + 0.1)) - x(goal(yaw));
+                let halfway = |i: usize| 2 * (shifted[i] - fixed[i]) >= distance;
+                if let Some(i) = (2 * N..3 * N - 2).find(|&i| (i..i + 3).all(halfway)) {
+                    delays.push(ms(i) - ms(2 * N - 1));
+                }
             }
         }
     }
-    (stationary, total)
+    delays.sort_unstable();
+    let n = delays.len();
+    assert!(n > 0);
+    let median = (delays[(n - 1) / 2] + delays[n / 2]) as f64 / 2.0;
+    (stationary, total, n, median)
 }
 
 #[test]
@@ -130,7 +152,12 @@ fn compare_adaptive_hold_on_ninety_tones() {
         let held = next.filter.held;
         (next, held)
     });
-    println!("(stationary, travel) 0.3.0 {baseline:?}, experiment/1 {adaptive:?}");
-    assert_eq!(baseline, (42, 2345));
-    assert_eq!(adaptive, (49, 1394));
+    println!(
+        "(stationary, travel, reached, median ms) 0.3.0 {baseline:?}, experiment/1 {adaptive:?}"
+    );
+    assert_eq!(baseline, (42, 2345, 90, 69.));
+    assert_eq!(adaptive, (49, 1394, 85, 87.));
 }
+
+#[path = "spectral.rs"]
+mod spectral;
