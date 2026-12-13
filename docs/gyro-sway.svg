@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" role="img" aria-labelledby="title description">
+  <title id="title">Ложная доводка при покачивании на 0,94 Гц</title>
+  <desc id="description">Синтетический сигнал с шумом. В 3,947 с скорость и угол согласуются. На вершине волны датчик показывает низкую скорость. В 4,168 с курсор experiment/4 выходит за допустимые две точки на 480 мс. Версия 0.3.0 остаётся точно на цели.</desc>
+  <rect width="1180" height="720" rx="18" fill="#0b151f"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#d4e6f4">
+    <text x="34.0" y="46" text-anchor="start" font-size="30" font-weight="700" fill="#f3f7fc">Когда покачивание похоже на поправку</text>
+    <text x="1140.0" y="46" text-anchor="end" font-size="22" font-weight="400" fill="#adc5d7">Модель · 0,94 Гц · шум и задержка</text>
+    <text x="34.0" y="91" text-anchor="start" font-size="23" font-weight="700" fill="#f3f7fc">Скорость по X, °/с</text>
+    <text x="1140.0" y="91" text-anchor="end" font-size="21" font-weight="400" fill="#adc5d7">Вблизи вершины волны скорость падает почти до нуля</text>
+    <rect x="97.0" y="167.0" width="1040.0" height="140.0" fill="#193342"/>
+    <rect x="349.7" y="167.0" width="130.0" height="140.0" fill="#245260"/>
+    <rect x="97.0" y="453.0" width="1040.0" height="128.0" fill="#163c40"/>
+    <rect x="479.7" y="409.0" width="499.2" height="44.0" fill="#482b3a"/>
+    <path d="M97.0 109.0L97.0 347.0" stroke="#304959" stroke-width="1"/>
+    <path d="M97.0 397.0L97.0 603.0" stroke="#304959" stroke-width="1"/>
+    <text x="97.0" y="632" text-anchor="middle" font-size="20" font-weight="400" fill="#adc5d7">3,8</text>
+    <path d="M305.0 109.0L305.0 347.0" stroke="#304959" stroke-width="1"/>
+    <path d="M305.0 397.0L305.0 603.0" stroke="#304959" stroke-width="1"/>
+    <text x="305.0" y="632" text-anchor="middle" font-size="20" font-weight="400" fill="#adc5d7">4,0</text>
+    <path d="M513.0 109.0L513.0 347.0" stroke="#304959" stroke-width="1"/>
+    <path d="M513.0 397.0L513.0 603.0" stroke="#304959" stroke-width="1"/>
+    <text x="513.0" y="632" text-anchor="middle" font-size="20" font-weight="400" fill="#adc5d7">4,2</text>
+    <path d="M721.0 109.0L721.0 347.0" stroke="#304959" stroke-width="1"/>
+    <path d="M721.0 397.0L721.0 603.0" stroke="#304959" stroke-width="1"/>
+    <text x="721.0" y="632" text-anchor="middle" font-size="20" font-weight="400" fill="#adc5d7">4,4</text>
+    <path d="M929.0 109.0L929.0 347.0" stroke="#304959" stroke-width="1"/>
+    <path d="M929.0 397.0L929.0 603.0" stroke="#304959" stroke-width="1"/>
+    <text x="929.0" y="632" text-anchor="middle" font-size="20" font-weight="400" fill="#adc5d7">4,6</text>
+    <path d="M1137.0 109.0L1137.0 347.0" stroke="#304959" stroke-width="1"/>
+    <path d="M1137.0 397.0L1137.0 603.0" stroke="#304959" stroke-width="1"/>
+    <text x="1137.0" y="632" text-anchor="middle" font-size="20" font-weight="400" fill="#adc5d7">4,8</text>
+    <text x="80.0" y="143" text-anchor="end" font-size="18" font-weight="400" fill="#adc5d7">0,56</text>
+    <path d="M97.0 137.0L1137.0 137.0" stroke="#9b7955" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="80.0" y="173" text-anchor="end" font-size="18" font-weight="400" fill="#adc5d7">0,39</text>
+    <path d="M97.0 167.0L1137.0 167.0" stroke="#587988" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="80.0" y="243" text-anchor="end" font-size="18" font-weight="400" fill="#adc5d7">0</text>
+    <path d="M97.0 237.0L1137.0 237.0" stroke="#587988" stroke-width="1.3"/>
+    <text x="80.0" y="313" text-anchor="end" font-size="18" font-weight="400" fill="#adc5d7">−0,39</text>
+    <path d="M97.0 307.0L1137.0 307.0" stroke="#587988" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <text x="80.0" y="343" text-anchor="end" font-size="18" font-weight="400" fill="#adc5d7">−0,56</text>
+    <path d="M97.0 337.0L1137.0 337.0" stroke="#9b7955" stroke-width="1.3" stroke-dasharray="6 5"/>
+    <path d="M103.2 177 L117.8 177 L138.6 137 L150.0 127 L180.2 157 L203.1 147 L217.6 107 L238.4 107 L249.9 127 L280.0 177 L302.9 157 L317.5 177 L338.3 227 L349.7 187 L379.9 197 L402.8 217 L417.3 237 L438.1 227 L449.6 197 L479.7 207 L502.6 237 L517.2 187 L538.0 217 L549.4 257 L579.6 247 L602.4 277 L617.0 317 L637.8 237 L649.2 227 L679.4 247 L702.3 267 L716.8 287 L737.6 277 L749.1 327 L779.2 307 L802.1 297 L816.7 277 L837.5 247 L848.9 237 L879.1 307 L902.0 317 L916.5 267 L937.3 297 L948.8 257 L978.9 287 L1001.8 267 L1016.4 307 L1037.2 287 L1048.6 267 L1078.8 267 L1101.6 277 L1116.2 237 L1137.0 237" stroke="#70e2ff" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+    <circle cx="103.24" cy="177.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="117.80" cy="177.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="138.60" cy="137.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="150.04" cy="127.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="180.20" cy="157.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="203.08" cy="147.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="217.64" cy="107.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="238.44" cy="107.00" r="6" fill="#ffbf72" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="249.88" cy="127.00" r="6" fill="#ffbf72" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="280.04" cy="177.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="302.92" cy="157.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="317.48" cy="177.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="338.28" cy="227.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="349.72" cy="187.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="379.88" cy="197.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="402.76" cy="217.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="417.32" cy="237.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="438.12" cy="227.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="449.56" cy="197.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="479.72" cy="207.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="502.60" cy="237.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="517.16" cy="187.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="537.96" cy="217.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="549.40" cy="257.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="579.56" cy="247.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="602.44" cy="277.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="617.00" cy="317.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="637.80" cy="237.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="649.24" cy="227.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="679.40" cy="247.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="702.28" cy="267.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="716.84" cy="287.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="737.64" cy="277.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="749.08" cy="327.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="779.24" cy="307.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="802.12" cy="297.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="816.68" cy="277.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="837.48" cy="247.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="848.92" cy="237.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="879.08" cy="307.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="901.96" cy="317.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="916.52" cy="267.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="937.32" cy="297.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="948.76" cy="257.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="978.92" cy="287.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1001.80" cy="267.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1016.36" cy="307.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1037.16" cy="287.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1048.60" cy="267.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1078.76" cy="267.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1101.64" cy="277.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1116.20" cy="237.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="1137.00" cy="237.00" r="3.8" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <path d="M249.9 118.0L270.9 109.0" stroke="#ffbf72" stroke-width="1.8"/>
+    <text x="280.9" y="115" text-anchor="start" font-size="20" font-weight="700" fill="#ffbf72">3,947 с · импульс</text>
+    <path d="M479.7 167.0L479.7 421.0" stroke="#70e2ff" stroke-width="1.8" stroke-dasharray="5 5"/>
+    <text x="414.7" y="281" text-anchor="middle" font-size="20" font-weight="700" fill="#70e2ff">125 мс</text>
+    <text x="414.7" y="301" text-anchor="middle" font-size="18" font-weight="400" fill="#70e2ff">покоя</text>
+    <text x="34.0" y="380" text-anchor="start" font-size="23" font-weight="700" fill="#f3f7fc">Координата X, точки</text>
+    <path d="M630.0 374.0L678.0 374.0" stroke="#5de0c2" stroke-width="5"/>
+    <text x="688.0" y="381" text-anchor="start" font-size="22" font-weight="700" fill="#5de0c2">0.3.0</text>
+    <path d="M787.0 374.0L835.0 374.0" stroke="#70e2ff" stroke-width="4" stroke-dasharray="10 4"/>
+    <text x="845.0" y="381" text-anchor="start" font-size="22" font-weight="700" fill="#70e2ff">experiment/4</text>
+    <text x="80.0" y="427" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">1131</text>
+    <path d="M97.0 421.0L1137.0 421.0" stroke="#3d5365" stroke-width="1" stroke-dasharray="5 6"/>
+    <text x="80.0" y="459" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">1130</text>
+    <path d="M97.0 453.0L1137.0 453.0" stroke="#7797a7" stroke-width="1" stroke-dasharray="5 6"/>
+    <text x="80.0" y="523" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">1128</text>
+    <text x="80.0" y="587" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">1126</text>
+    <path d="M97.0 581.0L1137.0 581.0" stroke="#7797a7" stroke-width="1" stroke-dasharray="5 6"/>
+    <path d="M97.0 517.0L1137.0 517.0" stroke="#5de0c2" stroke-width="6"/>
+    <path d="M97 517H479.7V421H978.9V517H1137" stroke="#70e2ff" stroke-width="3.6" stroke-dasharray="10 4" fill="none"/>
+    <circle cx="479.72" cy="421.00" r="6.6" fill="#ff92a7" stroke="#0b151f" stroke-width="1.5"/>
+    <circle cx="978.92" cy="517.00" r="6.6" fill="#70e2ff" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="489.7" y="410" text-anchor="start" font-size="20" font-weight="700" fill="#ff92a7">4,168 с · выход из круга</text>
+    <text x="961.9" y="493" text-anchor="end" font-size="20" font-weight="700" fill="#70e2ff">4,648 с · возврат</text>
+    <text x="116.0" y="564" text-anchor="start" font-size="20" font-weight="400" fill="#5de0c2">Допуск ±2 точки</text>
+    <text x="648.2" y="563" text-anchor="start" font-size="21" font-weight="700" fill="#f3f7fc">480 мс вне круга · 25 кадров</text>
+    <path d="M34.0 657.0L1143.0 657.0" stroke="#304959" stroke-width="1"/>
+    <text x="34.0" y="696" text-anchor="start" font-size="23" font-weight="400" fill="#f3f7fc">Цель всё время на X = 1128. Прототип принял замедление головы за остановку.</text>
+    <text x="1140.0" y="604" text-anchor="end" font-size="18" font-weight="400" fill="#adc5d7">Время, с</text>
+  </g>
+</svg>

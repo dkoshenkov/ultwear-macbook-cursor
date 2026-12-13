@@ -164,3 +164,6 @@ mod spectral;
 
 #[path = "fine_aim.rs"]
 mod fine_aim;
+
+#[path = "angular_rate.rs"]
+mod angular_rate;
