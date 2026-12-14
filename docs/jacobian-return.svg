@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="664" viewBox="0 0 1180 664" role="img" aria-labelledby="title description">
+<title id="title">Почему курсор не вернулся</title><desc id="description">Первое накопление достигает 2,08 точки, второе лишь 1,65. Курсор остаётся в 2,24 точки от цели при допустимых двух.</desc>
+<rect width="1180" height="664" rx="20" fill="#0b151f"/><g font-family="Arial, Helvetica, sans-serif">
+<text x="34" y="54" text-anchor="start" font-size="35" font-weight="700" fill="#e6f0fa">Почему курсор не вернулся</text>
+<text x="34" y="92" text-anchor="start" font-size="21" font-weight="400" fill="#aec6da">Сначала сдвиг на три точки по диагонали. После паузы те же коды поворота идут в обратном порядке.</text>
+<rect x="22" y="120" width="692" height="438" rx="14" fill="#122331"/>
+<rect x="728" y="120" width="430" height="438" rx="14" fill="#122331"/>
+<text x="46" y="163" text-anchor="start" font-size="25" font-weight="700" fill="#f3f7fc">Накопленное отклонение</text>
+<text x="685" y="162" text-anchor="end" font-size="21" font-weight="700" fill="#ff997f">experiment/10</text>
+<text x="750" y="163" text-anchor="start" font-size="25" font-weight="700" fill="#f3f7fc">После возврата</text>
+<path d="M 86.00 201.00 L 86.00 457.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="86.0" y="486" text-anchor="middle" font-size="19" font-weight="400" fill="#aec6da">0</text>
+<path d="M 235.50 201.00 L 235.50 457.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="235.5" y="486" text-anchor="middle" font-size="19" font-weight="400" fill="#aec6da">0,6</text>
+<path d="M 385.00 201.00 L 385.00 457.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="385.0" y="486" text-anchor="middle" font-size="19" font-weight="400" fill="#aec6da">1,2</text>
+<path d="M 534.50 201.00 L 534.50 457.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="534.5" y="486" text-anchor="middle" font-size="19" font-weight="400" fill="#aec6da">1,8</text>
+<path d="M 684.00 201.00 L 684.00 457.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="684.0" y="486" text-anchor="middle" font-size="19" font-weight="400" fill="#aec6da">2,4</text>
+<path d="M 86.00 457.00 L 684.00 457.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="463" text-anchor="end" font-size="19" font-weight="400" fill="#aec6da">0</text>
+<path d="M 86.00 358.00 L 684.00 358.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="364" text-anchor="end" font-size="19" font-weight="400" fill="#aec6da">1</text>
+<path d="M 86.00 259.00 L 684.00 259.00" fill="none" stroke="#ffcf70" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="68" y="265" text-anchor="end" font-size="19" font-weight="400" fill="#ffcf70">2</text>
+<text x="678" y="247" text-anchor="end" font-size="20" font-weight="700" fill="#ffcf70">Порог 2</text>
+<path d="M 351.86 201.00 L 351.86 457.00" fill="none" stroke="#77cafa" stroke-width="1.5" stroke-dasharray="5 6"/>
+<text x="361.86083333333335" y="217" text-anchor="start" font-size="19" font-weight="700" fill="#77cafa">Назад</text>
+<polyline points="86.00,457.00 90.24,457.00 94.22,457.00 98.46,457.00 102.69,457.00 106.68,457.00 110.92,457.00 115.15,457.00 119.14,457.00 123.38,457.00 127.61,457.00 131.60,457.00 135.83,457.00 140.07,457.00 144.06,457.00 148.29,457.00 152.53,457.00 156.51,457.00 160.75,457.00 164.99,457.00 168.97,457.00 173.21,457.00 177.44,457.00 181.43,457.00 185.67,457.00 189.90,457.00 193.89,457.00 198.12,457.00 202.36,457.00 206.35,457.00 210.58,457.00 214.82,430.49 218.81,407.73 223.04,385.66 227.28,365.58 231.26,348.34 235.50,331.63 239.74,316.42 243.72,303.36 247.96,290.70 252.19,279.18 256.18,269.29 260.42,259.70 264.65,250.97 268.64,457.00 272.88,457.00 277.11,457.00 281.10,457.00 285.33,457.00 289.57,457.00 293.56,457.00 297.79,457.00 302.03,457.00 306.01,457.00 310.25,457.00 314.49,457.00 318.47,457.00 322.71,457.00 326.94,457.00 330.93,457.00 335.17,457.00 339.40,457.00 343.39,457.00 347.62,457.00 351.86,457.00 355.85,457.00 360.08,457.00 364.32,457.00 368.31,457.00 372.54,457.00 376.78,457.00 380.76,457.00 385.00,457.00 389.24,457.00 393.22,457.00 397.46,457.00 401.69,457.00 405.68,457.00 409.92,457.00 414.15,457.00 418.14,457.00 422.38,457.00 426.61,457.00 430.60,457.00 434.83,457.00 439.07,457.00 443.06,457.00 447.29,457.00 451.53,457.00 455.51,457.00 459.75,457.00 463.99,457.00 467.97,457.00 472.21,457.00 476.44,457.00 480.43,457.00 484.67,438.43 488.90,421.54 492.89,407.03 497.12,392.97 501.36,380.17 505.35,369.18 509.58,358.53 513.82,348.83 517.81,340.51 522.04,332.44 526.28,325.10 530.26,318.79 534.50,312.68 538.74,307.12 542.72,302.34 546.96,297.71 551.19,293.50 555.18,457.00 559.42,457.00 563.65,457.00 567.64,457.00 571.88,457.00 576.11,457.00 580.10,457.00 584.33,457.00 588.57,457.00 592.56,457.00 596.79,457.00 601.03,457.00 605.01,457.00 609.25,457.00 613.49,457.00 617.47,457.00 621.71,457.00 625.94,457.00 629.93,457.00 634.17,457.00 638.40,457.00 642.39,457.00 646.62,457.00 650.86,457.00 654.85,457.00 659.08,457.00 663.32,457.00 667.31,457.00 671.54,457.00 675.78,457.00 679.76,457.00 684.00,457.00" stroke="#ff997f" fill="none" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="264.65250000000003" cy="250.981" r="6.5" fill="#ff997f" stroke="#0b151f" stroke-width="2"/>
+<text x="249.65250000000003" y="231.981" text-anchor="end" font-size="23" font-weight="700" fill="#ff997f">2,08</text>
+<circle cx="551.1941666666667" cy="293.50149999999996" r="6.5" fill="#ff997f" stroke="#0b151f" stroke-width="2"/>
+<text x="536.1941666666667" y="292.50149999999996" text-anchor="end" font-size="23" font-weight="700" fill="#ff997f">1,65</text>
+<text x="385" y="532" text-anchor="middle" font-size="21" font-weight="400" fill="#aec6da">Время от начала движения, с</text>
+<path d="M 815.00 196.00 L 815.00 439.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 775.00 211.00 L 1115.00 211.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 869.00 196.00 L 869.00 439.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 775.00 265.00 L 1115.00 265.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 923.00 196.00 L 923.00 439.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 775.00 319.00 L 1115.00 319.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 977.00 196.00 L 977.00 439.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 775.00 373.00 L 1115.00 373.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 1031.00 196.00 L 1031.00 439.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 775.00 427.00 L 1115.00 427.00" fill="none" stroke="#2d4352" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="923" cy="319" r="108" fill="none" stroke="#a9c9d9" stroke-width="2"/>
+<path d="M 911.00 319.00 L 935.00 319.00" fill="none" stroke="#f3f7fc" stroke-width="2" stroke-dasharray="none"/>
+<path d="M 923.00 307.00 L 923.00 331.00" fill="none" stroke="#f3f7fc" stroke-width="2" stroke-dasharray="none"/>
+<path d="M 923.00 319.00 L 1031.00 373.00" fill="none" stroke="#ff997f" stroke-width="2" stroke-dasharray="4 4"/>
+<circle cx="923" cy="319" r="6" fill="#62dfc4" stroke="#0b151f" stroke-width="2"/>
+<circle cx="1031" cy="373" r="8" fill="#ff997f" stroke="#0b151f" stroke-width="2"/>
+<text x="923" y="293" text-anchor="middle" font-size="20" font-weight="700" fill="#62dfc4">0.3.0</text>
+<text x="982" y="325" text-anchor="middle" font-size="21" font-weight="700" fill="#ff997f">2,24</text>
+<text x="943" y="479" text-anchor="middle" font-size="21" font-weight="700" fill="#62dfc4">Цель и 0.3.0  (1128, 740)</text>
+<text x="943" y="519" text-anchor="middle" font-size="21" font-weight="700" fill="#ff997f">experiment/10  (1130, 741)</text>
+<text x="35" y="602" text-anchor="start" font-size="23" font-weight="700" fill="#f3f7fc">На 717-й мс курсор сдвигается на две точки вправо и одну вниз.</text>
+<text x="35" y="636" text-anchor="start" font-size="20" font-weight="400" fill="#aec6da">После возврата головы второе накопление прерывается. Курсор остаётся за границей круга радиусом 2 точки.</text>
+</g></svg>

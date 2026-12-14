@@ -27,6 +27,10 @@ struct Approach {
 
 impl Approach {
     fn step(self, delta: [f64; 2], dt: Duration) -> Self {
+        self.advance(delta, dt, [quantum(0), quantum(1)], 3.)
+    }
+
+    fn advance(self, delta: [f64; 2], dt: Duration, width: [f64; 2], threshold: f64) -> Self {
         // Store the distance from the input to each exponential average.
         let update = |lag: [f64; 2], tau: f64| {
             let decay = (-dt.as_secs_f64() / tau).exp();
@@ -36,9 +40,9 @@ impl Approach {
         let long = update(self.long, SHORT + SPAN);
         let speed = std::array::from_fn(|i| {
             let change = long[i] - short[i];
-            change.signum() * (change.abs() - quantum(i)).max(0.0) / SPAN
+            change.signum() * (change.abs() - width[i]).max(0.0) / SPAN
         });
-        let (velocity, age) = if dot(speed, speed) > 3.0_f64.powi(2) {
+        let (velocity, age) = if dot(speed, speed) > threshold.powi(2) {
             (speed, Duration::ZERO)
         } else {
             (self.velocity, self.age.saturating_add(dt))
@@ -189,29 +193,35 @@ fn the_demo_corrects_once_on_frame_35_and_clears_the_approach() {
 
 // q = rotation about -Z followed in local coordinates by roll about Y.
 // Quantize the rotation vector before recovering yaw and pitch via direction().
-fn rotation_goal(yaw: f64, roll: f64) -> [f64; 2] {
+fn rotation_sample(yaw: f64, roll: f64) -> [i16; 6] {
     let (a, b) = (yaw.to_radians() / 2.).sin_cos();
     let (s, c) = (roll.to_radians() / 2.).sin_cos();
     let xyz = [a * s, b * s, -a * c];
     let norm = xyz[0].hypot(xyz[1]).hypot(xyz[2]);
     let angle = 2. * norm.atan2(b * c);
     let [x, y, z] = xyz.map(|v| (v * angle.to_degrees() / norm * 32767. / 180.).round() as i16);
-    target([0.; 2], direction([x, y, z, 0, 0, 0]), RANGE)
+    [x, y, z, 0, 0, 0]
+}
+
+fn roll_scene(amplitude: f64) -> impl Iterator<Item = (i32, [i16; 6])> {
+    use std::f64::consts::{PI, TAU};
+    (1..190).map(move |i| {
+        let ms = (i - 99_i32).max(0) * 17;
+        let yaw = 6. + 0.03 * (1. - (PI * (f64::from(ms) / 85.).min(1.)).cos());
+        let roll = 5. + amplitude * (TAU * 0.38 * f64::from(ms) / 1000.).sin();
+        (ms, rotation_sample(yaw, roll))
+    })
 }
 
 #[test]
 fn changing_roll_alone_can_prevent_the_same_small_correction() {
-    use std::f64::consts::{PI, TAU};
     for (amplitude, first_hit) in [(0., Some(646)), (2.4, None)] {
         let mut trial = Quantized::default();
         let mut base = Filter::default();
         let mut hit = None;
         let mut peak = 0_f64;
-        for i in 1..190 {
-            let ms = (i - 99_i32).max(0) * 17;
-            let yaw = 6. + 0.03 * (1. - (PI * (f64::from(ms) / 85.).min(1.)).cos());
-            let roll = 5. + amplitude * (TAU * 0.38 * f64::from(ms) / 1000.).sin();
-            let goal = rotation_goal(yaw, roll);
+        for (ms, raw) in roll_scene(amplitude) {
+            let goal = target([0.; 2], direction(raw), RANGE);
             trial = trial.step(goal, FRAME);
             base = base.step(goal, FRAME);
             if ms > 0 {
@@ -269,3 +279,6 @@ fn compare_quantized_on_ninety_tones() {
         assert_eq!(scores, (42, 2345, 90, 69.));
     }
 }
+
+#[path = "jacobian.rs"]
+mod jacobian;

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="716" viewBox="0 0 1180 716" role="img" aria-labelledby="title description">
+<title id="title">Как крен меняет проекцию ячейки датчика</title><desc id="description">Возможное отклонение по обеим осям экрана для одного кода трёхмерного поворота. При крене в 25 градусов фигура поворачивается и её проекции на оси увеличиваются.</desc>
+<rect width="1180" height="716" rx="20" fill="#0b151f"/><g font-family="Arial, Helvetica, sans-serif">
+<text x="34" y="53" text-anchor="start" font-size="35" font-weight="700" fill="#e6f0fa">Как крен меняет один шаг датчика</text>
+<text x="34" y="92" text-anchor="start" font-size="22" font-weight="400" fill="#aec6da">Одинаковое направление головы в обеих пробах. Поворот вправо на 6°, наклон вниз на 4°.</text>
+<rect x="23" y="119" width="557" height="481" fill="#122331" rx="15"/>
+<text x="46" y="160" text-anchor="start" font-size="26" font-weight="700" fill="#e6f0fa">Крен 0°</text>
+<text x="554" y="160" text-anchor="end" font-size="23" font-weight="700" fill="#77cafa">0,277 × 0,276 точки</text>
+<path d="M 129.00 196.00 L 129.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 129.00 196.00 L 473.00 196.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="129.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">−0,2</text>
+<text x="114.0" y="202.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">−0,2</text>
+<path d="M 215.00 196.00 L 215.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 129.00 282.00 L 473.00 282.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="215.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">−0,1</text>
+<text x="114.0" y="288.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">−0,1</text>
+<path d="M 301.00 196.00 L 301.00 540.00" fill="none" stroke="#628299" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 129.00 368.00 L 473.00 368.00" fill="none" stroke="#628299" stroke-width="1" stroke-dasharray="none"/>
+<text x="301.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">0</text>
+<text x="114.0" y="374.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">0</text>
+<path d="M 387.00 196.00 L 387.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 129.00 454.00 L 473.00 454.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="387.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">0,1</text>
+<text x="114.0" y="460.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">0,1</text>
+<path d="M 473.00 196.00 L 473.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 129.00 540.00 L 473.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="473.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">0,2</text>
+<text x="114.0" y="546.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">0,2</text>
+<text x="502.0" y="569.0" text-anchor="start" font-size="19" font-weight="700" fill="#aec6da">X</text>
+<text x="61.0" y="202.0" text-anchor="start" font-size="19" font-weight="700" fill="#aec6da">Y</text>
+<rect x="186.641" y="255.368" width="228.719" height="225.264" stroke="#ffcf70" stroke-width="2.4" stroke-dasharray="9 6" fill="none"/>
+<rect x="181.918" y="249.408" width="238.163" height="237.185" stroke="#62dfc4" stroke-width="2.4" stroke-dasharray="3 6" fill="none"/>
+<polygon points="181.92,261.74 189.88,249.96 418.97,249.41 420.08,474.26 412.12,486.04 183.03,486.59" fill="#68c7ff" fill-opacity="0.14" stroke="#77cafa" stroke-width="3"/>
+<circle cx="420.08" cy="474.26" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="190.99" cy="474.81" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="412.12" cy="486.04" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="183.03" cy="486.59" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="418.97" cy="249.41" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="189.88" cy="249.96" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="411.01" cy="261.19" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="181.92" cy="261.74" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="301" cy="368" r="4" fill="white"/>
+<rect x="600" y="119" width="557" height="481" fill="#122331" rx="15"/>
+<text x="623" y="160" text-anchor="start" font-size="26" font-weight="700" fill="#e6f0fa">Крен 25°</text>
+<text x="1131" y="160" text-anchor="end" font-size="23" font-weight="700" fill="#77cafa">0,324 × 0,322 точки</text>
+<path d="M 706.00 196.00 L 706.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 706.00 196.00 L 1050.00 196.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="706.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">−0,2</text>
+<text x="691.0" y="202.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">−0,2</text>
+<path d="M 792.00 196.00 L 792.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 706.00 282.00 L 1050.00 282.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="792.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">−0,1</text>
+<text x="691.0" y="288.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">−0,1</text>
+<path d="M 878.00 196.00 L 878.00 540.00" fill="none" stroke="#628299" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 706.00 368.00 L 1050.00 368.00" fill="none" stroke="#628299" stroke-width="1" stroke-dasharray="none"/>
+<text x="878.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">0</text>
+<text x="691.0" y="374.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">0</text>
+<path d="M 964.00 196.00 L 964.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 706.00 454.00 L 1050.00 454.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="964.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">0,1</text>
+<text x="691.0" y="460.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">0,1</text>
+<path d="M 1050.00 196.00 L 1050.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<path d="M 706.00 540.00 L 1050.00 540.00" fill="none" stroke="#294252" stroke-width="1" stroke-dasharray="none"/>
+<text x="1050.0" y="569.0" text-anchor="middle" font-size="18" font-weight="400" fill="#aec6da">0,2</text>
+<text x="691.0" y="546.0" text-anchor="end" font-size="18" font-weight="400" fill="#aec6da">0,2</text>
+<text x="1079.0" y="569.0" text-anchor="start" font-size="19" font-weight="700" fill="#aec6da">X</text>
+<text x="638.0" y="202.0" text-anchor="start" font-size="19" font-weight="700" fill="#aec6da">Y</text>
+<rect x="763.641" y="255.368" width="228.719" height="225.264" stroke="#ffcf70" stroke-width="2.4" stroke-dasharray="9 6" fill="none"/>
+<rect x="738.481" y="229.498" width="279.038" height="277.005" stroke="#62dfc4" stroke-width="2.4" stroke-dasharray="3 6" fill="none"/>
+<polygon points="738.48,458.65 786.62,240.71 795.46,229.50 1017.52,277.35 969.38,495.29 960.54,506.50" fill="#68c7ff" fill-opacity="0.14" stroke="#77cafa" stroke-width="3"/>
+<circle cx="969.38" cy="495.29" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="747.32" cy="447.44" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="960.54" cy="506.50" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="738.48" cy="458.65" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="1017.52" cy="277.35" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="795.46" cy="229.50" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="1008.68" cy="288.56" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="786.62" cy="240.71" r="4.25" fill="#77cafa" stroke="#0b151f" stroke-width="1"/>
+<circle cx="878" cy="368" r="4" fill="white"/>
+<path d="M 34.00 638.00 L 78.00 638.00" fill="none" stroke="#77cafa" stroke-width="3" stroke-dasharray="none"/>
+<text x="88" y="645" text-anchor="start" font-size="21" font-weight="700" fill="#77cafa">Проекция ячейки</text>
+<path d="M 387.00 638.00 L 431.00 638.00" fill="none" stroke="#62dfc4" stroke-width="3" stroke-dasharray="3 6"/>
+<text x="441" y="645" text-anchor="start" font-size="21" font-weight="700" fill="#62dfc4">Границы по осям</text>
+<path d="M 747.00 638.00 L 791.00 638.00" fill="none" stroke="#ffcf70" stroke-width="3" stroke-dasharray="9 6"/>
+<text x="801" y="645" text-anchor="start" font-size="21" font-weight="700" fill="#ffcf70">Постоянный шаг experiment/9</text>
+<text x="34" y="689" text-anchor="start" font-size="21" font-weight="400" fill="#aec6da">Оси показывают отклонения от центра ячейки в точках экрана. Масштаб одинаковый для X и Y.</text>
+</g></svg>
