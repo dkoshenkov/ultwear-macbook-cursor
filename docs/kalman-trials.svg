@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="558" viewBox="0 0 1180 558" role="img" aria-labelledby="title description">
+  <title id="title">Число успешных проб по сравнению с 0.3.0</title>
+  <desc id="description">На 3 точках потеряно 158 попаданий, на 5 добавилось 116, на 60 потеряно 60. При общем состоянии перед движением разница уменьшилась.</desc>
+  <rect width="1180" height="558" rx="18" fill="#0b151f"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#d4e6f4">
+    <text x="35.0" y="47" text-anchor="start" font-size="31" font-weight="700" fill="#f3f7fc">Как изменилось число попаданий</text>
+    <text x="1144.0" y="46" text-anchor="end" font-size="22" font-weight="400" fill="#adc5d7">experiment/7 минус 0.3.0  ·  46 080 проб</text>
+    <path d="M36.0 83.0L80.0 83.0" stroke="#c2aaff" stroke-width="4"/>
+    <text x="91.0" y="90" text-anchor="start" font-size="21" font-weight="700" fill="#c2aaff">Со своей предысторией</text>
+    <path d="M436.0 83.0L480.0 83.0" stroke="#5de0c2" stroke-width="4"/>
+    <text x="491.0" y="90" text-anchor="start" font-size="21" font-weight="700" fill="#5de0c2">С единым состоянием курсора перед движением</text>
+    <path d="M385.5 151.0L385.5 463.0" stroke="#324957" stroke-width="1"/>
+    <text x="385.5" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">−150</text>
+    <path d="M493.0 151.0L493.0 463.0" stroke="#324957" stroke-width="1"/>
+    <text x="493.0" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">−100</text>
+    <path d="M600.5 151.0L600.5 463.0" stroke="#324957" stroke-width="1"/>
+    <text x="600.5" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">−50</text>
+    <path d="M708.0 151.0L708.0 463.0" stroke="#d4e6f4" stroke-width="1.8"/>
+    <text x="708.0" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">0</text>
+    <path d="M815.5 151.0L815.5 463.0" stroke="#324957" stroke-width="1"/>
+    <text x="815.5" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">+50</text>
+    <path d="M923.0 151.0L923.0 463.0" stroke="#324957" stroke-width="1"/>
+    <text x="923.0" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">+100</text>
+    <path d="M1030.5 151.0L1030.5 463.0" stroke="#324957" stroke-width="1"/>
+    <text x="1030.5" y="137" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">+150</text>
+    <text x="34.0" y="137" text-anchor="start" font-size="19" font-weight="400" fill="#adc5d7">Задание</text>
+    <text x="35.0" y="190" text-anchor="start" font-size="22" font-weight="700" fill="#f3f7fc">На 3 точки</text>
+    <text x="35.0" y="214" text-anchor="start" font-size="18" font-weight="400" fill="#adc5d7">13 824 проб</text>
+    <rect x="368.3" y="169" width="339.7" height="16" rx="4" fill="#c2aaff"/>
+    <text x="358.3" y="183" text-anchor="end" font-size="20" font-weight="700" fill="#c2aaff">−158</text>
+    <rect x="637.0" y="196" width="71.0" height="16" rx="4" fill="#5de0c2"/>
+    <text x="627.0" y="210" text-anchor="end" font-size="20" font-weight="700" fill="#5de0c2">−33</text>
+    <path d="M35.0 234.0L1145.0 234.0" stroke="#324957" stroke-width="1"/>
+    <text x="35.0" y="269" text-anchor="start" font-size="22" font-weight="700" fill="#f3f7fc">На 5 точек</text>
+    <text x="35.0" y="293" text-anchor="start" font-size="18" font-weight="400" fill="#adc5d7">13 824 проб</text>
+    <rect x="708.0" y="248" width="249.4" height="16" rx="4" fill="#c2aaff"/>
+    <text x="967.4" y="262" text-anchor="start" font-size="20" font-weight="700" fill="#c2aaff">+116</text>
+    <rect x="708.0" y="275" width="58.0" height="16" rx="4" fill="#5de0c2"/>
+    <text x="776.0" y="289" text-anchor="start" font-size="20" font-weight="700" fill="#5de0c2">+27</text>
+    <path d="M35.0 313.0L1145.0 313.0" stroke="#324957" stroke-width="1"/>
+    <text x="35.0" y="348" text-anchor="start" font-size="22" font-weight="700" fill="#f3f7fc">На 60 точек</text>
+    <text x="35.0" y="372" text-anchor="start" font-size="18" font-weight="400" fill="#adc5d7">13 824 проб</text>
+    <rect x="579.0" y="327" width="129.0" height="16" rx="4" fill="#c2aaff"/>
+    <text x="569.0" y="341" text-anchor="end" font-size="20" font-weight="700" fill="#c2aaff">−60</text>
+    <rect x="585.5" y="354" width="122.5" height="16" rx="4" fill="#5de0c2"/>
+    <text x="575.5" y="368" text-anchor="end" font-size="20" font-weight="700" fill="#5de0c2">−57</text>
+    <path d="M35.0 392.0L1145.0 392.0" stroke="#324957" stroke-width="1"/>
+    <text x="35.0" y="427" text-anchor="start" font-size="22" font-weight="700" fill="#f3f7fc">Удержание</text>
+    <text x="35.0" y="451" text-anchor="start" font-size="18" font-weight="400" fill="#adc5d7">4 608 проб</text>
+    <rect x="708.0" y="406" width="45.1" height="16" rx="4" fill="#c2aaff"/>
+    <text x="763.1" y="420" text-anchor="start" font-size="20" font-weight="700" fill="#c2aaff">+21</text>
+    <rect x="708.0" y="433" width="32.2" height="16" rx="4" fill="#5de0c2"/>
+    <text x="750.2" y="447" text-anchor="start" font-size="20" font-weight="700" fill="#5de0c2">+15</text>
+    <path d="M34.0 476.0L1146.0 476.0" stroke="#324957" stroke-width="1"/>
+    <text x="35.0" y="508" text-anchor="start" font-size="21" font-weight="400" fill="#d4e6f4">В контрольном варианте взяли координаты курсора и состояние сглаживания из 0.3.0.</text>
+    <text x="35.0" y="538" text-anchor="start" font-size="21" font-weight="400" fill="#d4e6f4">Оценки угла, скорости и смещения гироскопа оставили у фильтра Калмана.</text>
+  </g>
+</svg>

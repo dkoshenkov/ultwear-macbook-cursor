@@ -211,3 +211,6 @@ fn one_correction_can_leave_a_sixty_point_turn_outside_the_target() {
     }
     assert_eq!(corrections, [2924]);
 }
+
+#[path = "kalman.rs"]
+mod kalman;

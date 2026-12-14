@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="522" viewBox="0 0 1180 522" role="img" aria-labelledby="title description">
+  <title id="title">Почему один ранний шаг оставил курсор за границей кнопки</title>
+  <desc id="description">Через 272 мс порог пересёк только experiment/7. Он остановился на X = 1130. Через 289 мс версия 0.3.0 остановилась на 1131, на границе кнопки.</desc>
+  <rect width="1180" height="522" rx="18" fill="#0b151f"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#d4e6f4">
+    <text x="35.0" y="47" text-anchor="start" font-size="31" font-weight="700" fill="#f3f7fc">Почему один отчёт изменил результат</text>
+    <text x="1144.0" y="46" text-anchor="end" font-size="22" font-weight="400" fill="#adc5d7">Цель X = 1133  ·  Радиус 2 точки</text>
+    <path d="M36.0 85.0L80.0 85.0" stroke="#5de0c2" stroke-width="4"/>
+    <text x="91.0" y="92" text-anchor="start" font-size="21" font-weight="700" fill="#5de0c2">0.3.0</text>
+    <path d="M183.0 85.0L227.0 85.0" stroke="#c2aaff" stroke-width="4"/>
+    <text x="238.0" y="92" text-anchor="start" font-size="21" font-weight="700" fill="#c2aaff">experiment/7</text>
+    <text x="600.0" y="92" text-anchor="start" font-size="21" font-weight="400" fill="#adc5d7">Интервал между отчётами 17 мс</text>
+    <path d="M34.0 116.0L1146.0 116.0" stroke="#324957" stroke-width="1"/>
+    <text x="34.0" y="155" text-anchor="start" font-size="25" font-weight="700" fill="#f3f7fc">272 мс  ·  Выход из удержания</text>
+    <text x="618.0" y="155" text-anchor="start" font-size="25" font-weight="700" fill="#f3f7fc">289 мс  ·  Положение на экране</text>
+    <path d="M587.0 136.0L587.0 416.0" stroke="#324957" stroke-width="1"/>
+    <path d="M76.0 211.0L76.0 354.0" stroke="#324957" stroke-width="1"/>
+    <text x="76.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">3,82</text>
+    <path d="M186.0 211.0L186.0 354.0" stroke="#324957" stroke-width="1"/>
+    <text x="186.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">3,83</text>
+    <path d="M296.0 211.0L296.0 354.0" stroke="#324957" stroke-width="1"/>
+    <text x="296.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">3,84</text>
+    <path d="M406.0 211.0L406.0 354.0" stroke="#324957" stroke-width="1"/>
+    <text x="406.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">3,85</text>
+    <path d="M516.0 211.0L516.0 354.0" stroke="#324957" stroke-width="1"/>
+    <text x="516.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">3,86</text>
+    <path d="M353.7 211.0L353.7 354.0" stroke="#ffbf72" stroke-width="2.4" stroke-dasharray="6 5"/>
+    <text x="353.7" y="198" text-anchor="middle" font-size="21" font-weight="700" fill="#ffbf72">Порог 3,84525</text>
+    <path d="M76.0 240.0L218.4 240.0" stroke="#5de0c2" stroke-width="4"/>
+    <circle cx="218.39" cy="240.00" r="8" fill="#5de0c2" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="232.4" y="246" text-anchor="start" font-size="20" font-weight="700" fill="#5de0c2">3,83294</text>
+    <path d="M76.0 318.0L399.8 318.0" stroke="#c2aaff" stroke-width="4"/>
+    <circle cx="399.82" cy="318.00" r="8" fill="#c2aaff" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="413.8" y="324" text-anchor="start" font-size="20" font-weight="700" fill="#c2aaff">3,84944</text>
+    <text x="296.0" y="412" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">Сдвиг, который проверяет фильтр, в точках</text>
+    <rect x="751.0" y="212.0" width="348.0" height="143.0" fill="#123739"/>
+    <path d="M751.0 211.0L751.0 355.0" stroke="#d4e6f4" stroke-width="2" stroke-dasharray="5 6"/>
+    <path d="M925.0 211.0L925.0 355.0" stroke="#d4e6f4" stroke-width="2" stroke-dasharray="5 6"/>
+    <text x="925.0" y="198" text-anchor="middle" font-size="21" font-weight="700" fill="#d4e6f4">Кнопка</text>
+    <path d="M664.0 211.0L664.0 355.0" stroke="#324957" stroke-width="1"/>
+    <text x="664.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">1130</text>
+    <text x="751.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">1131</text>
+    <path d="M838.0 211.0L838.0 355.0" stroke="#324957" stroke-width="1"/>
+    <text x="838.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">1132</text>
+    <text x="925.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">1133</text>
+    <path d="M1012.0 211.0L1012.0 355.0" stroke="#324957" stroke-width="1"/>
+    <text x="1012.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">1134</text>
+    <path d="M1099.0 211.0L1099.0 355.0" stroke="#324957" stroke-width="1"/>
+    <text x="1099.0" y="381" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">1135</text>
+    <circle cx="751.00" cy="240.00" r="10" fill="#5de0c2" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="768.0" y="247" text-anchor="start" font-size="21" font-weight="700" fill="#5de0c2">На границе</text>
+    <circle cx="664.00" cy="318.00" r="10" fill="#c2aaff" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="681.0" y="325" text-anchor="start" font-size="21" font-weight="700" fill="#c2aaff">За границей</text>
+    <text x="880.0" y="412" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">Координата X после округления</text>
+    <path d="M34.0 437.0L1146.0 437.0" stroke="#324957" stroke-width="1"/>
+    <text x="35.0" y="473" text-anchor="start" font-size="22" font-weight="700" fill="#f3f7fc">Разницы в 0,0165 точки хватило, чтобы experiment/7 сдвинул курсор раньше.</text>
+    <text x="35.0" y="505" text-anchor="start" font-size="20" font-weight="400" fill="#d4e6f4">На следующем отчёте 0.3.0 дошла до границы кнопки. Обе позиции сохранились до конца пробы.</text>
+  </g>
+</svg>
