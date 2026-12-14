@@ -170,3 +170,6 @@ mod angular_rate;
 
 #[path = "complementary.rs"]
 mod complementary;
+
+#[path = "residual.rs"]
+mod residual;
