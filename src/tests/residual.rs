@@ -31,6 +31,15 @@ impl Residual {
     }
 
     fn step(self, goal: [f64; 2], dt: Duration) -> Self {
+        self.step_with(goal, dt, |lag| dot(lag, lag) / 0.035_f64.powi(2))
+    }
+
+    fn step_with(
+        self,
+        goal: [f64; 2],
+        dt: Duration,
+        lag_cost: impl FnOnce([f64; 2]) -> f64,
+    ) -> Self {
         let held = self.filter.held;
         let filter = self.filter.step(goal, dt);
         let error = points(goal, held);
@@ -51,7 +60,7 @@ impl Residual {
         let gain = 1.0 - (-seconds / 0.025).exp();
         let speed_sq = self.speed_sq + gain * (dot(speed, speed) - self.speed_sq);
         let lag = points(filter.filtered, filter.slow);
-        let motion = (speed_sq / 0.4_f64.powi(2)).min(dot(lag, lag) / 0.035_f64.powi(2));
+        let motion = (speed_sq / 0.4_f64.powi(2)).min(lag_cost(lag));
         let weight = (1.0 - motion).max(0.0);
 
         let reversed = dot(self.mean, error) < 0.0;
@@ -213,30 +222,36 @@ fn a_diagonal_correction_cannot_pass_the_goal_on_the_short_axis() {
     assert_eq!(y, goal[1]);
 }
 
+fn sway_goals(quantize: bool) -> impl Iterator<Item = [f64; 2]> {
+    // At 0.2 Hz the head keeps moving while consecutive angle codes repeat.
+    let angle = std::f64::consts::FRAC_PI_8;
+    (1..=129).map(move |i| {
+        let t = f64::from(i) * FRAME.as_secs_f64();
+        let shift = 3. * (std::f64::consts::TAU * 0.2 * t).sin();
+        let mut goal = offset_by(shift * angle.cos(), shift * angle.sin());
+        if quantize {
+            let unit = 180. / 32767.;
+            for (p, limit) in goal.iter_mut().zip(RANGE) {
+                let degrees = *p * (limit - DEAD_ZONE) + DEAD_ZONE;
+                *p = axis((degrees / unit).round() * unit, limit);
+            }
+        }
+        goal
+    })
+}
+
 #[test]
 fn quantization_can_turn_the_crest_of_a_sway_into_a_false_stop() {
-    // At 0.2 Hz the head keeps moving while consecutive angle codes repeat.
     let first_exit = |quantize: bool| {
         let mut trial = Residual::reset(settled(AT));
         let mut base = trial.filter;
         let mut exit = None;
-        let angle = std::f64::consts::FRAC_PI_8;
         let center = screen_point(bounds(), AT);
         let outside = |p| {
             let pt = screen_point(bounds(), p);
             (pt.x - center.x).hypot(pt.y - center.y) > 2.
         };
-        for i in 1..=129 {
-            let t = f64::from(i) * FRAME.as_secs_f64();
-            let shift = 3. * (std::f64::consts::TAU * 0.2 * t).sin();
-            let mut goal = offset_by(shift * angle.cos(), shift * angle.sin());
-            if quantize {
-                let unit = 180. / 32767.;
-                for (p, limit) in goal.iter_mut().zip(RANGE) {
-                    let degrees = *p * (limit - DEAD_ZONE) + DEAD_ZONE;
-                    *p = axis((degrees / unit).round() * unit, limit);
-                }
-            }
+        for (i, goal) in (1..).zip(sway_goals(quantize)) {
             base = base.step(goal, FRAME);
             trial = trial.step(goal, FRAME);
             assert!(!outside(base.held));
@@ -270,3 +285,6 @@ fn compare_residual_on_ninety_tones() {
     assert_eq!(continuous, (55, 2284, 90, 69.));
     assert_eq!(matched, (42, 2345, 90, 69.));
 }
+
+#[path = "quantized.rs"]
+mod quantized;

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="628" viewBox="0 0 1180 628" role="img" aria-labelledby="title description">
+  <title id="title">Влияние модели датчика на попадания при сдвиге на три точки</title>
+  <desc id="description">В experiment/9 доля попаданий растёт при округлении углов по отдельности. При округлении вектора поворота и меняющемся крене результат совпадает с 0.3.0.</desc>
+  <rect width="1180" height="628" rx="18" fill="#0b151f"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#d4e6f4">
+    <text x="35.0" y="51" text-anchor="start" font-size="34" font-weight="700" fill="#f3f7fc">Сдвиг на три точки</text>
+    <circle cx="584.00" cy="42.00" r="8" fill="#5de0c2" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="604.0" y="50" text-anchor="start" font-size="22" font-weight="700" fill="#5de0c2">0.3.0</text>
+    <circle cx="731.00" cy="42.00" r="8" fill="#ffdb76" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="751.0" y="50" text-anchor="start" font-size="22" font-weight="700" fill="#ffdb76">experiment/8</text>
+    <circle cx="960.00" cy="42.00" r="8" fill="#8dccff" stroke="#0b151f" stroke-width="1.5"/>
+    <text x="980.0" y="50" text-anchor="start" font-size="22" font-weight="700" fill="#8dccff">experiment/9</text>
+    <text x="36.0" y="89" text-anchor="start" font-size="22" font-weight="400" fill="#d4e6f4">Доля проб, в которых курсор провёл последние 200 мс внутри кнопки радиусом две точки.</text>
+    <rect x="24" y="119" width="1132" height="408" rx="14" fill="#122331"/>
+    <path d="M381.0 172.0L381.0 507.0" stroke="#324957" stroke-width="1"/>
+    <text x="381.0" y="155" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">0%</text>
+    <path d="M513.5 172.0L513.5 507.0" stroke="#324957" stroke-width="1"/>
+    <text x="513.5" y="155" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">15%</text>
+    <path d="M646.0 172.0L646.0 507.0" stroke="#324957" stroke-width="1"/>
+    <text x="646.0" y="155" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">30%</text>
+    <path d="M778.5 172.0L778.5 507.0" stroke="#324957" stroke-width="1"/>
+    <text x="778.5" y="155" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">45%</text>
+    <path d="M911.0 172.0L911.0 507.0" stroke="#324957" stroke-width="1"/>
+    <text x="911.0" y="155" text-anchor="middle" font-size="19" font-weight="400" fill="#adc5d7">60%</text>
+    <text x="51.0" y="155" text-anchor="start" font-size="20" font-weight="400" fill="#adc5d7">Вход фильтра</text>
+    <text x="1127.0" y="155" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">Δ попаданий</text>
+    <text x="51.0" y="221" text-anchor="start" font-size="24" font-weight="700" fill="#f3f7fc">Углы без округления</text>
+    <text x="51.0" y="253" text-anchor="start" font-size="20" font-weight="400" fill="#adc5d7">5 265 проб</text>
+    <path d="M381.0 194.0L615.4 194.0" stroke="#5de0c2" stroke-width="12"/>
+    <text x="627.4" y="201" text-anchor="start" font-size="20" font-weight="700" fill="#5de0c2">26,5%</text>
+    <text x="1127.0" y="201" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">—</text>
+    <path d="M381.0 225.0L803.8 225.0" stroke="#ffdb76" stroke-width="12"/>
+    <text x="815.8" y="232" text-anchor="start" font-size="20" font-weight="700" fill="#ffdb76">47,9%</text>
+    <text x="1127.0" y="232" text-anchor="end" font-size="22" font-weight="700" fill="#ffdb76">+1 123</text>
+    <path d="M381.0 256.0L704.1 256.0" stroke="#8dccff" stroke-width="12"/>
+    <text x="716.1" y="263" text-anchor="start" font-size="20" font-weight="700" fill="#8dccff">36,6%</text>
+    <text x="1127.0" y="263" text-anchor="end" font-size="22" font-weight="700" fill="#8dccff">+529</text>
+    <path d="M44.0 282.0L1138.0 282.0" stroke="#324957" stroke-width="1"/>
+    <text x="51.0" y="335" text-anchor="start" font-size="24" font-weight="700" fill="#f3f7fc">Округление по осям</text>
+    <text x="51.0" y="367" text-anchor="start" font-size="20" font-weight="400" fill="#adc5d7">5 277 проб</text>
+    <path d="M381.0 308.0L605.6 308.0" stroke="#5de0c2" stroke-width="12"/>
+    <text x="617.6" y="315" text-anchor="start" font-size="20" font-weight="700" fill="#5de0c2">25,4%</text>
+    <text x="1127.0" y="315" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">—</text>
+    <path d="M381.0 339.0L792.6 339.0" stroke="#ffdb76" stroke-width="12"/>
+    <text x="804.6" y="346" text-anchor="start" font-size="20" font-weight="700" fill="#ffdb76">46,6%</text>
+    <text x="1127.0" y="346" text-anchor="end" font-size="22" font-weight="700" fill="#ffdb76">+1 117</text>
+    <path d="M381.0 370.0L706.4 370.0" stroke="#8dccff" stroke-width="12"/>
+    <text x="718.4" y="377" text-anchor="start" font-size="20" font-weight="700" fill="#8dccff">36,8%</text>
+    <text x="1127.0" y="377" text-anchor="end" font-size="22" font-weight="700" fill="#8dccff">+602</text>
+    <path d="M44.0 396.0L1138.0 396.0" stroke="#324957" stroke-width="1"/>
+    <text x="51.0" y="449" text-anchor="start" font-size="24" font-weight="700" fill="#f3f7fc">Вектор поворота</text>
+    <text x="51.0" y="481" text-anchor="start" font-size="20" font-weight="400" fill="#adc5d7">5 310 проб</text>
+    <path d="M381.0 422.0L611.6 422.0" stroke="#5de0c2" stroke-width="12"/>
+    <text x="623.6" y="429" text-anchor="start" font-size="20" font-weight="700" fill="#5de0c2">26,1%</text>
+    <text x="1127.0" y="429" text-anchor="end" font-size="19" font-weight="400" fill="#adc5d7">—</text>
+    <path d="M381.0 453.0L783.6 453.0" stroke="#ffdb76" stroke-width="12"/>
+    <text x="795.6" y="460" text-anchor="start" font-size="20" font-weight="700" fill="#ffdb76">45,6%</text>
+    <text x="1127.0" y="460" text-anchor="end" font-size="22" font-weight="700" fill="#ffdb76">+1 034</text>
+    <path d="M381.0 484.0L611.6 484.0" stroke="#8dccff" stroke-width="12"/>
+    <text x="623.6" y="491" text-anchor="start" font-size="20" font-weight="700" fill="#8dccff">26,1%</text>
+    <text x="1127.0" y="491" text-anchor="end" font-size="22" font-weight="700" fill="#8dccff">0</text>
+    <text x="37.0" y="568" text-anchor="start" font-size="21" font-weight="400" fill="#d4e6f4">Внутри строки старт у всех фильтров одинаковый. Справа показано изменение числа попаданий к 0.3.0.</text>
+    <text x="37.0" y="600" text-anchor="start" font-size="21" font-weight="400" fill="#adc5d7">После округления исходная позиция меняется, поэтому число подходящих проб в строках различается.</text>
+  </g>
+</svg>
