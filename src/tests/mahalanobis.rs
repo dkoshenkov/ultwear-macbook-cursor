@@ -79,6 +79,18 @@ impl Soft {
         cov: Cov,
         sigma: f64,
     ) -> Self {
+        self.checked(goal, dt, width, cov, sigma, || true)
+    }
+
+    fn checked(
+        self,
+        goal: [f64; 2],
+        dt: Duration,
+        width: Option<[f64; 2]>,
+        cov: Cov,
+        sigma: f64,
+        allow: impl FnOnce() -> bool,
+    ) -> Self {
         let filter = self.pending.filter;
         let Some(width) = width.filter(|_| dt <= Duration::from_millis(60)) else {
             return Self::reset(filter.step(goal, dt));
@@ -103,7 +115,9 @@ impl Soft {
             });
             (approach, anchor)
         };
-        let pending = if dt.is_zero() || anchor.is_some_and(|a| a.credit >= DWELL.as_secs_f64()) {
+        let pending = if dt.is_zero()
+            || (anchor.is_some_and(|a| a.credit >= DWELL.as_secs_f64()) && allow())
+        {
             self.pending.step_with(goal, dt, |_| 0.)
         } else {
             Residual::reset(filter.step(goal, dt))
@@ -181,7 +195,11 @@ fn duplicate_time_cannot_add_credit_and_gap_resets_it() {
     assert!(step(s, Duration::from_millis(61)).anchor.is_none());
 }
 
-fn replay(input: &str, center: CGPoint) -> (Option<u64>, Option<u64>) {
+fn replay(
+    input: &str,
+    center: CGPoint,
+    mut allow: impl FnMut([f64; 2], Duration) -> bool,
+) -> (Option<u64>, Option<u64>) {
     let mut base = Filter::default();
     let mut fine = Jacobian::default();
     let mut soft = Soft::default();
@@ -202,7 +220,8 @@ fn replay(input: &str, center: CGPoint) -> (Option<u64>, Option<u64>) {
         let width = width_from(j);
         base = base.step(goal, dt);
         fine = fine.step(goal, dt, width);
-        soft = soft.step(goal, dt, width, Cov::from_jacobian(j), 0.);
+        let ok = allow(direction(raw), dt);
+        soft = soft.checked(goal, dt, width, Cov::from_jacobian(j), 0., || ok);
         if time >= 2600 {
             let position = |f: Filter| screen_point(bounds(), f.held);
             assert_eq!(position(base), position(fine.pending.filter));
@@ -223,11 +242,19 @@ fn replay(input: &str, center: CGPoint) -> (Option<u64>, Option<u64>) {
 #[test]
 fn the_same_rule_can_recover_a_small_move_and_lose_a_hold() {
     assert_eq!(
-        replay(include_str!("correction.txt"), CGPoint::new(454., 862.)),
+        replay(
+            include_str!("correction.txt"),
+            CGPoint::new(454., 862.),
+            |_, _| true
+        ),
         (Some(809), None)
     );
     assert_eq!(
-        replay(include_str!("crest.txt"), CGPoint::new(452., 861.)),
+        replay(
+            include_str!("crest.txt"),
+            CGPoint::new(452., 861.),
+            |_, _| true
+        ),
         (None, Some(762))
     );
 }
@@ -249,3 +276,6 @@ fn ninety_tones_with_angular_inputs_retain_the_baseline_scores() {
         assert_eq!(scores, (42, 2345, 90, 69.));
     }
 }
+
+#[path = "acceleration.rs"]
+mod acceleration;
