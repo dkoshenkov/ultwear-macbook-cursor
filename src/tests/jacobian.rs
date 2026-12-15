@@ -22,7 +22,11 @@ fn jacobian(raw: [i16; 6]) -> Option<[[f64; 3]; 2]> {
 }
 
 fn projected_step(raw: [i16; 6]) -> Option<[f64; 2]> {
-    let width = jacobian(raw)?.map(|row| row.into_iter().map(f64::abs).sum::<f64>());
+    width_from(jacobian(raw)?)
+}
+
+fn width_from(j: [[f64; 3]; 2]) -> Option<[f64; 2]> {
+    let width = j.map(|row| row.into_iter().map(f64::abs).sum::<f64>());
     width
         .iter()
         .all(|w| w.is_finite() && *w > 0. && *w < 2.)
@@ -307,3 +311,6 @@ fn ninety_tones_with_angular_inputs_retain_the_baseline_scores() {
         assert_eq!(scores, (42, 2345, 90, 69.));
     }
 }
+
+#[path = "mahalanobis.rs"]
+mod mahalanobis;
